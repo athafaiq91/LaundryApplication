@@ -3,7 +3,6 @@ package com.laundry.laundryapplication.model;
 import javafx.beans.property.*;
 
 public class Transaksi {
-    // Kita pakai JavaFX Properties agar TableView bisa otomatis update
     private final IntegerProperty idTransaksi;
     private final StringProperty nomorNota;
     private final StringProperty namaPelanggan;
@@ -22,8 +21,6 @@ public class Transaksi {
         this.totalHarga = new SimpleDoubleProperty(totalHarga);
     }
 
-    // --- Getters (PENTING untuk PropertyValueFactory) ---
-    // Nama method harus cocok dengan properti di FXML (fx:id)
     public int getIdTransaksi() { return idTransaksi.get(); }
     public StringProperty nomorNotaProperty() { return nomorNota; }
     public StringProperty namaPelangganProperty() { return namaPelanggan; }
@@ -32,7 +29,6 @@ public class Transaksi {
     public StringProperty tanggalMasukProperty() { return tanggalMasuk; }
     public DoubleProperty totalHargaProperty() { return totalHarga; }
 
-    // Getter untuk status (String biasa)
     public String getStatus() { return status.get(); }
     public String getNamaPelanggan() { return namaPelanggan.get(); }
     public String getNomorNota() { return nomorNota.get(); }

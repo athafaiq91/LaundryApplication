@@ -1,9 +1,9 @@
 package com.laundry.laundryapplication.model;
 
 public class Pelanggan {
-    private int idPelanggan;
-    private String namaPelanggan;
-    private String noTelepon;
+    private final int idPelanggan;
+    private final String namaPelanggan;
+    private final String noTelepon;
 
     public Pelanggan(int idPelanggan, String namaPelanggan, String noTelepon) {
         this.idPelanggan = idPelanggan;
@@ -11,7 +11,6 @@ public class Pelanggan {
         this.noTelepon = noTelepon;
     }
 
-    // --- Getters ---
     public int getIdPelanggan() {
         return idPelanggan;
     }
@@ -20,8 +19,6 @@ public class Pelanggan {
         return namaPelanggan;
     }
 
-    // Method ini SANGAT PENTING untuk ComboBox
-    // Ini menentukan teks apa yang akan tampil di ComboBox
     @Override
     public String toString() {
         return namaPelanggan + " (" + noTelepon + ")";

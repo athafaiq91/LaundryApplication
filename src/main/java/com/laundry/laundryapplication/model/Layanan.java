@@ -1,10 +1,10 @@
 package com.laundry.laundryapplication.model;
 
 public class Layanan {
-    private int idLayanan;
-    private String namaLayanan;
-    private double hargaPerKilo;
-    private int estimasiHari;
+    private final int idLayanan;
+    private final String namaLayanan;
+    private final double hargaPerKilo;
+    private final int estimasiHari;
 
     public Layanan(int idLayanan, String namaLayanan, double hargaPerKilo, int estimasiHari) {
         this.idLayanan = idLayanan;
@@ -13,7 +13,6 @@ public class Layanan {
         this.estimasiHari = estimasiHari;
     }
 
-    // --- Getters ---
     public int getIdLayanan() {
         return idLayanan;
     }
@@ -26,7 +25,6 @@ public class Layanan {
         return estimasiHari;
     }
 
-    // Penting untuk ComboBox
     @Override
     public String toString() {
         return namaLayanan + " (Rp " + hargaPerKilo + "/kg)";
