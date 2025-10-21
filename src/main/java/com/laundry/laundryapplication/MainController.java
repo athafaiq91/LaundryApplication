@@ -221,7 +221,7 @@ public class MainController {
     @FXML
     void handleOrderBaru(ActionEvent event) {
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("NewOrderView.fxml"));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("new-order-view.fxml"));
             Parent root = loader.load();
             Stage stage = new Stage();
             stage.setTitle("Terima Laundry Baru");
