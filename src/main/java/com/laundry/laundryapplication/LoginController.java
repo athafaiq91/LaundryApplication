@@ -71,7 +71,10 @@ public class LoginController {
             Stage mainStage = new Stage();
             mainStage.setTitle("Aplikasi Laundry");
             mainStage.setScene(scene);
-            mainStage.setFullScreen(true);
+            mainStage.setResizable(true);
+            mainStage.setMinWidth(1000);
+            mainStage.setMinHeight(700);
+            mainStage.setMaximized(true);
             mainStage.show();
         } catch (IOException e) {
             e.printStackTrace();

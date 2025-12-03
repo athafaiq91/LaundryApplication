@@ -34,7 +34,6 @@
     </top>
     <center>
         <SplitPane dividerPositions="0.65" prefHeight="160.0" prefWidth="200.0" BorderPane.alignment="CENTER" style="-fx-background-color: transparent;">
-
             <VBox spacing="15.0">
                 <padding>
                     <Insets bottom="20.0" left="20.0" right="10.0" top="20.0"/>
@@ -135,14 +134,15 @@
                                 <Insets top="20.0"/>
                             </VBox.margin>
                         </Button>
+                        <Button fx:id="btnHapus" onAction="#handleHapusTransaksi"
+                                maxWidth="Infinity" text="Hapus Data Order" styleClass="btn-danger">
+                            <VBox.margin>
+                                <Insets top="10.0"/>
+                            </VBox.margin>
+                        </Button>
                     </VBox>
                 </VBox>
-                <Button fx:id="btnHapus" onAction="#handleHapusTransaksi"
-                        maxWidth="Infinity" text="Hapus Data Order" styleClass="btn-danger">
-                    <VBox.margin>
-                        <Insets top="10.0"/>
-                    </VBox.margin>
-                </Button>
+
             </VBox>
         </SplitPane>
     </center>
