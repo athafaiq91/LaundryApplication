@@ -10,13 +10,14 @@
 <?import javafx.scene.control.SplitPane?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
-<?import javafx.scene.control.ToolBar?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 <?import javafx.scene.layout.HBox?>
 
-<BorderPane prefHeight="600.0" prefWidth="1000.0" xmlns="http://javafx.com/javafx/11.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.laundry.laundryapplication.MainController">
+<BorderPane prefHeight="700.0" prefWidth="1100.0" stylesheets="@styles.css"
+            xmlns="http://javafx.com/javafx/11.0.1" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.laundry.laundryapplication.MainController">
     <top>
         <MenuBar BorderPane.alignment="CENTER">
             <Menu mnemonicParsing="false" text="File">
@@ -32,38 +33,41 @@
         </MenuBar>
     </top>
     <center>
-        <SplitPane dividerPositions="0.6" prefHeight="160.0" prefWidth="200.0" BorderPane.alignment="CENTER">
-            <VBox spacing="10.0">
+        <SplitPane dividerPositions="0.65" prefHeight="160.0" prefWidth="200.0" BorderPane.alignment="CENTER" style="-fx-background-color: transparent;">
+
+            <VBox spacing="15.0">
                 <padding>
-                    <Insets bottom="10.0" left="10.0" right="10.0" top="10.0"/>
+                    <Insets bottom="20.0" left="20.0" right="10.0" top="20.0"/>
                 </padding>
-                <ToolBar prefHeight="40.0" prefWidth="200.0">
+
+                <HBox alignment="CENTER_LEFT" spacing="10.0">
                     <Button fx:id="btnOrderBaru" mnemonicParsing="false" onAction="#handleOrderBaru"
-                            style="-fx-background-color: #28a745; -fx-text-fill: white; -fx-font-weight: bold;"
-                            text="+ Terima Laundry Baru">
+                            text="+ Terima Laundry Baru" styleClass="btn-success">
                         <font>
                             <Font size="14.0"/>
                         </font>
                     </Button>
                     <Button fx:id="btnRefresh" mnemonicParsing="false" onAction="#handleRefreshTabel"
-                            text="Muat Ulang Data"/>
-                </ToolBar>
-                <HBox alignment="CENTER_LEFT" spacing="10.0">
-                    <Label text="Filter Status Pengerjaan:">
+                            text="Muat Ulang" styleClass="button"/>
+                </HBox>
+
+                <HBox alignment="CENTER_LEFT" spacing="10.0" styleClass="card-pane" style="-fx-padding: 10;">
+                    <Label text="Filter Status:">
                         <font>
                             <Font name="System Bold" size="12.0"/>
                         </font>
                     </Label>
-                    <ComboBox fx:id="comboFilterStatus" prefWidth="150.0" promptText="Tampilkan Semua"/>
+                    <ComboBox fx:id="comboFilterStatus" prefWidth="200.0" promptText="Tampilkan Semua"/>
                 </HBox>
-                <TableView fx:id="tabelOrder" prefHeight="450.0" prefWidth="880.0" VBox.vgrow="ALWAYS">
+
+                <TableView fx:id="tabelOrder" VBox.vgrow="ALWAYS">
                     <columns>
                         <TableColumn fx:id="colStatus" prefWidth="110.0" text="Status"/>
-                        <TableColumn fx:id="colNomorNota" prefWidth="100.0" text="No. Nota"/>
+                        <TableColumn fx:id="colNomorNota" prefWidth="120.0" text="No. Nota"/>
                         <TableColumn fx:id="colPelanggan" prefWidth="150.0" text="Pelanggan"/>
-                        <TableColumn fx:id="colEstimasi" prefWidth="110.0" text="Estimasi Selesai"/>
+                        <TableColumn fx:id="colEstimasi" prefWidth="120.0" text="Estimasi"/>
                         <TableColumn fx:id="colTotal" prefWidth="100.0" text="Total (Rp)"/>
-                        <TableColumn fx:id="colTglMasuk" prefWidth="110.0" text="Tgl Masuk"/>
+                        <TableColumn fx:id="colTglMasuk" prefWidth="130.0" text="Tgl Masuk"/>
                     </columns>
                     <columnResizePolicy>
                         <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
@@ -71,78 +75,68 @@
                 </TableView>
             </VBox>
 
-            <VBox fx:id="panelDetail" alignment="TOP_CENTER" spacing="15.0" style="-fx-background-color: #f4f4f4;">
+            <VBox spacing="20.0">
                 <padding>
-                    <Insets bottom="20.0" left="20.0" right="20.0" top="20.0"/>
+                    <Insets bottom="20.0" left="10.0" right="20.0" top="20.0"/>
                 </padding>
-                <Label text="Detail Order">
-                    <font>
-                        <Font name="System Bold" size="20.0"/>
-                    </font>
-                </Label>
-                <Label fx:id="labelInstruksi" text="Silakan klik order di tabel sebelah kiri" textFill="#888888">
-                    <font>
-                        <Font size="14.0"/>
-                    </font>
-                </Label>
 
-                <VBox fx:id="detailKonten" spacing="10.0" visible="false">
-                    <Label text="Nomor Nota:">
-                        <font>
-                            <Font name="System Bold" size="14.0"/>
-                        </font>
-                    </Label>
-                    <Label fx:id="detailNomorNota" text="-" style="-fx-font-size: 14;"/>
-                    <Label text="Pelanggan:">
-                        <font>
-                            <Font name="System Bold" size="14.0"/>
-                        </font>
-                    </Label>
-                    <Label fx:id="detailPelanggan" text="-" style="-fx-font-size: 14;"/>
-                    <Label text="Status Saat Ini:">
-                        <font>
-                            <Font name="System Bold" size="14.0"/>
-                        </font>
-                    </Label>
-                    <Label fx:id="detailStatus" text="-"
-                           style="-fx-font-size: 14; -fx-font-weight: bold; -fx-text-fill: blue;"/>
+                <VBox fx:id="panelDetail" alignment="TOP_CENTER" spacing="15.0" styleClass="card-pane" VBox.vgrow="ALWAYS">
 
-                    <Label text="Aksi Selanjutnya:">
-                        <font>
-                            <Font name="System Bold" size="16.0"/>
-                        </font>
-                        <VBox.margin>
-                            <Insets top="20.0"/>
-                        </VBox.margin>
-                    </Label>
+                    <Label text="Detail Order" styleClass="header-title"/>
 
-                    <Button fx:id="btnAksiCuci" mnemonicParsing="false" onAction="#handleUpdateStatus"
-                            prefHeight="40.0" prefWidth="200.0" text="Mulai Cuci"
-                            style="-fx-background-color: #007bff; -fx-text-fill: white;" userData="Dicuci"/>
-                    <Button fx:id="btnAksiKering" mnemonicParsing="false" onAction="#handleUpdateStatus"
-                            prefHeight="40.0" prefWidth="200.0" text="Selesai Kering"
-                            style="-fx-background-color: #007bff; -fx-text-fill: white;"
-                            userData="Dikeringkan"/>
-                    <Button fx:id="btnAksiSetrika" mnemonicParsing="false" onAction="#handleUpdateStatus"
-                            prefHeight="40.0" prefWidth="200.0" text="Selesai Setrika"
-                            style="-fx-background-color: #007bff; -fx-text-fill: white;" userData="Disetrika"/>
-                    <Button fx:id="btnAksiSiap" mnemonicParsing="false" onAction="#handleUpdateStatus"
-                            prefHeight="40.0" prefWidth="200.0" text="Tandai Siap Diambil"
-                            style="-fx-background-color: #17a2b8; -fx-text-fill: white;"
-                            userData="Siap Diambil"/>
-                    <Button fx:id="btnAksiSelesai" mnemonicParsing="false" onAction="#handleUpdateStatus"
-                            prefHeight="40.0" prefWidth="200.0" text="Selesai (Sudah Diambil)"
-                            style="-fx-background-color: #28a745; -fx-text-fill: white;" userData="Selesai"/>
+                    <Label fx:id="labelInstruksi" text="Pilih salah satu order di tabel untuk melihat detail dan melakukan aksi."
+                           textAlignment="CENTER" wrapText="true" textFill="#888888"/>
 
-                    <Button fx:id="btnCetakNota" mnemonicParsing="false" onAction="#handleCetakNota"
-                            prefWidth="200.0" text="Cetak Ulang Nota"
-                            style="-fx-background-color: #6c757d; -fx-text-fill: white;">
-                        <VBox.margin>
-                            <Insets top="20.0"/>
-                        </VBox.margin>
-                    </Button>
+                    <VBox fx:id="detailKonten" spacing="15.0" visible="false">
+                        <VBox spacing="5.0">
+                            <Label text="Nomor Nota" styleClass="label-info"/>
+                            <Label fx:id="detailNomorNota" text="-" style="-fx-font-size: 18; -fx-font-weight: bold;"/>
+                        </VBox>
+
+                        <VBox spacing="5.0">
+                            <Label text="Pelanggan" styleClass="label-info"/>
+                            <Label fx:id="detailPelanggan" text="-" style="-fx-font-size: 16;"/>
+                        </VBox>
+
+                        <VBox spacing="5.0">
+                            <Label text="Status Saat Ini" styleClass="label-info"/>
+                            <Label fx:id="detailStatus" text="-" style="-fx-font-size: 16; -fx-font-weight: bold; -fx-text-fill: #007bff;"/>
+                        </VBox>
+
+                        <Label text="Proses Selanjutnya:" styleClass="section-title">
+                            <VBox.margin>
+                                <Insets top="20.0" bottom="10.0"/>
+                            </VBox.margin>
+                        </Label>
+
+                        <Button fx:id="btnAksiCuci" onAction="#handleUpdateStatus"
+                                prefHeight="45.0" maxWidth="Infinity" text="Mulai Cuci"
+                                styleClass="btn-primary" userData="Dicuci"/>
+
+                        <Button fx:id="btnAksiKering" onAction="#handleUpdateStatus"
+                                prefHeight="45.0" maxWidth="Infinity" text="Selesai Kering"
+                                styleClass="btn-primary" userData="Dikeringkan"/>
+
+                        <Button fx:id="btnAksiSetrika" onAction="#handleUpdateStatus"
+                                prefHeight="45.0" maxWidth="Infinity" text="Selesai Setrika"
+                                styleClass="btn-primary" userData="Disetrika"/>
+
+                        <Button fx:id="btnAksiSiap" onAction="#handleUpdateStatus"
+                                prefHeight="45.0" maxWidth="Infinity" text="Tandai Siap Diambil"
+                                styleClass="btn-info" userData="Siap Diambil"/>
+
+                        <Button fx:id="btnAksiSelesai" onAction="#handleUpdateStatus"
+                                prefHeight="45.0" maxWidth="Infinity" text="Selesai (Sudah Diambil)"
+                                styleClass="btn-success" userData="Selesai"/>
+
+                        <Button fx:id="btnCetakNota" onAction="#handleCetakNota"
+                                maxWidth="Infinity" text="Cetak Ulang Nota" styleClass="button">
+                            <VBox.margin>
+                                <Insets top="20.0"/>
+                            </VBox.margin>
+                        </Button>
+                    </VBox>
                 </VBox>
-
             </VBox>
         </SplitPane>
     </center>
