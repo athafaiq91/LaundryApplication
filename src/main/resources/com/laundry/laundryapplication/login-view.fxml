@@ -7,40 +7,36 @@
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox alignment="CENTER" prefHeight="500.0" prefWidth="600.0" spacing="15.0"
-      stylesheets="@styles.css"
-      xmlns="http://javafx.com/javafx/11.0.1" xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="com.laundry.laundryapplication.LoginController">
+<VBox alignment="CENTER" prefHeight="390.0" prefWidth="440.0" spacing="15.0" stylesheets="@styles.css" xmlns="http://javafx.com/javafx/24.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.laundry.laundryapplication.LoginController">
 
     <VBox alignment="CENTER_LEFT" maxWidth="400.0" spacing="15.0" styleClass="card-pane">
         <padding>
-            <Insets bottom="40.0" left="40.0" right="40.0" top="40.0"/>
+            <Insets bottom="40.0" left="40.0" right="40.0" top="40.0" />
         </padding>
 
-        <Label text="Selamat Datang!" styleClass="header-title"/>
+        <Label styleClass="header-title" text="Selamat Datang!" />
 
-        <Label text="Silakan login untuk melanjutkan" styleClass="label-info">
+        <Label styleClass="label-info" text="Silakan login untuk melanjutkan">
             <VBox.margin>
-                <Insets bottom="10.0"/>
+                <Insets bottom="10.0" />
             </VBox.margin>
         </Label>
 
-        <Label fx:id="labelError" textFill="RED" wrapText="true"/>
+        <Label fx:id="labelError" textFill="RED" wrapText="true" />
 
         <VBox spacing="5.0">
-            <Label text="Username" style="-fx-font-weight: bold;"/>
-            <TextField fx:id="fieldUsername" promptText="Masukkan username"/>
+            <Label style="-fx-font-weight: bold;" text="Username" />
+            <TextField fx:id="fieldUsername" promptText="Masukkan username" />
         </VBox>
 
         <VBox spacing="5.0">
-            <Label text="Password" style="-fx-font-weight: bold;"/>
-            <PasswordField fx:id="fieldPassword" promptText="Masukkan password"/>
+            <Label style="-fx-font-weight: bold;" text="Password" />
+            <PasswordField fx:id="fieldPassword" promptText="Masukkan password" />
         </VBox>
 
-        <Button fx:id="btnLogin" maxWidth="1.7976931348623157E308" mnemonicParsing="false"
-                onAction="#handleLogin" text="Login" styleClass="btn-success">
+        <Button fx:id="btnLogin" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleLogin" styleClass="btn-success" text="Login">
             <VBox.margin>
-                <Insets top="10.0"/>
+                <Insets top="10.0" />
             </VBox.margin>
         </Button>
     </VBox>

@@ -19,6 +19,9 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonType;
+import java.util.Optional;
 
 public class MainController {
 
@@ -68,6 +71,8 @@ public class MainController {
     @FXML
     private Button btnCetakNota;
     @FXML
+    private Button btnHapus;
+    @FXML
     private VBox panelDetail;
     
     @FXML
@@ -111,7 +116,7 @@ public class MainController {
                 "JOIN pelanggan p ON t.id_pelanggan = p.id_pelanggan ";
         if ("Tampilkan Semua Aktif".equals(filter)) {
             sql += "WHERE t.status != 'Selesai' ORDER BY t.tanggal_masuk DESC";
-        } else if (filter != null && !filter.isEmpty() && !"Tampilkan Semua".equals(filter)) { // Asumsi "Tampilkan Semua" = "Semua Aktif"
+        } else if (filter != null && !filter.isEmpty() && !"Tampilkan Semua".equals(filter)) {
             sql += "WHERE t.status = ? ORDER BY t.tanggal_masuk DESC";
         }
         try (Connection conn = DatabaseConnection.getConnection()) {
@@ -149,6 +154,9 @@ public class MainController {
         }
         labelInstruksi.setVisible(false);
         detailKonten.setVisible(true);
+        if (btnHapus != null) {
+            btnHapus.setVisible(true);
+        }
         detailNomorNota.setText(transaksi.getNomorNota());
         detailPelanggan.setText(transaksi.getNamaPelanggan());
         detailStatus.setText(transaksi.getStatus());
@@ -185,6 +193,9 @@ public class MainController {
     private void resetDetailPanel() {
         labelInstruksi.setVisible(true);
         detailKonten.setVisible(false);
+        if (btnHapus != null) {
+            btnHapus.setVisible(false);
+        }
         transaksiTerpilih = null;
         tabelOrder.getSelectionModel().clearSelection();
     }
@@ -243,6 +254,48 @@ public class MainController {
             return;
         }
         tampilkanAlert(Alert.AlertType.INFORMATION, "Info", "Fitur Cetak Nota untuk " + transaksiTerpilih.getNomorNota() + " belum diimplementasi.");
+    }
+
+    @FXML
+    void handleHapusTransaksi(ActionEvent event) {
+        if (transaksiTerpilih == null) {
+            tampilkanAlert(Alert.AlertType.WARNING, "Peringatan", "Pilih data yang ingin dihapus terlebih dahulu.");
+            return;
+        }
+
+        // Konfirmasi sebelum menghapus
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+        alert.setTitle("Konfirmasi Hapus");
+        alert.setHeaderText("Hapus Transaksi?");
+        alert.setContentText("Apakah Anda yakin ingin menghapus data nota: " + transaksiTerpilih.getNomorNota() + "?");
+
+        java.util.Optional<ButtonType> result = alert.showAndWait();
+        if (result.isPresent() && result.get() == ButtonType.OK) {
+            deleteTransaksi(transaksiTerpilih.getIdTransaksi());
+        }
+    }
+
+    private void deleteTransaksi(int idTransaksi) {
+        String sql = "DELETE FROM transaksi WHERE id_transaksi = ?";
+
+        try (Connection conn = DatabaseConnection.getConnection()) {
+            assert conn != null;
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                ps.setInt(1, idTransaksi);
+                int rowsAffected = ps.executeUpdate();
+
+                if (rowsAffected > 0) {
+                    tampilkanAlert(Alert.AlertType.INFORMATION, "Sukses", "Data berhasil dihapus.");
+                    handleRefreshTabel(null); // Refresh tabel untuk menghilangkan data yang dihapus
+                    resetDetailPanel();       // Kosongkan panel detail
+                } else {
+                    tampilkanAlert(Alert.AlertType.ERROR, "Gagal", "Data tidak ditemukan atau gagal dihapus.");
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            tampilkanAlert(Alert.AlertType.ERROR, "Database Error", "Gagal menghapus data: " + e.getMessage());
+        }
     }
 
     private void tampilkanAlert(Alert.AlertType type, String title, String content) {

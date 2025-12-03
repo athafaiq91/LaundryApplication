@@ -137,6 +137,12 @@
                         </Button>
                     </VBox>
                 </VBox>
+                <Button fx:id="btnHapus" onAction="#handleHapusTransaksi"
+                        maxWidth="Infinity" text="Hapus Data Order" styleClass="btn-danger">
+                    <VBox.margin>
+                        <Insets top="10.0"/>
+                    </VBox.margin>
+                </Button>
             </VBox>
         </SplitPane>
     </center>
