@@ -27,10 +27,10 @@ public class MainController {
 
     @FXML
     private ComboBox<String> comboFilterStatus;
-    
+
     @FXML
     private TableView<Transaksi> tabelOrder;
-    
+
     @FXML
     private TableColumn<Transaksi, String> colStatus;
     @FXML
@@ -43,7 +43,7 @@ public class MainController {
     private TableColumn<Transaksi, Double> colTotal;
     @FXML
     private TableColumn<Transaksi, String> colTglMasuk;
-    
+
     @FXML
     private Label labelInstruksi;
     @FXML
@@ -74,17 +74,17 @@ public class MainController {
     private Button btnHapus;
     @FXML
     private VBox panelDetail;
-    
+
     @FXML
     private MenuItem menuLaporan;
     @FXML
     private MenuItem menuLayanan;
     @FXML
     private MenuItem menuPelanggan;
-    
+
     private final ObservableList<Transaksi> daftarTransaksi = FXCollections.observableArrayList();
     private Transaksi transaksiTerpilih;
-    
+
     @FXML
     public void initialize() {
         colStatus.setCellValueFactory(new PropertyValueFactory<>("status"));
@@ -93,18 +93,25 @@ public class MainController {
         colEstimasi.setCellValueFactory(new PropertyValueFactory<>("estimasiSelesai"));
         colTotal.setCellValueFactory(new PropertyValueFactory<>("totalHarga"));
         colTglMasuk.setCellValueFactory(new PropertyValueFactory<>("tanggalMasuk"));
+
         comboFilterStatus.setItems(FXCollections.observableArrayList(
                 "Tampilkan Semua Aktif", "Diterima", "Dicuci", "Dikeringkan", "Disetrika", "Siap Diambil", "Selesai"
         ));
         comboFilterStatus.setValue("Tampilkan Semua Aktif");
         comboFilterStatus.setOnAction(event -> handleRefreshTabel(null));
+
         tabelOrder.getSelectionModel().selectedItemProperty().addListener(
                 (observable, oldValue, newValue) -> tampilkanDetail(newValue)
         );
+
+        if (menuLaporan != null) {
+            menuLaporan.setOnAction(event -> handleMenuLaporan());
+        }
+
         resetDetailPanel();
         handleRefreshTabel(null);
     }
-    
+
     @FXML
     void handleRefreshTabel(ActionEvent event) {
         daftarTransaksi.clear();
@@ -263,7 +270,6 @@ public class MainController {
             return;
         }
 
-        // Konfirmasi sebelum menghapus
         Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
         alert.setTitle("Konfirmasi Hapus");
         alert.setHeaderText("Hapus Transaksi?");
@@ -286,8 +292,8 @@ public class MainController {
 
                 if (rowsAffected > 0) {
                     tampilkanAlert(Alert.AlertType.INFORMATION, "Sukses", "Data berhasil dihapus.");
-                    handleRefreshTabel(null); // Refresh tabel untuk menghilangkan data yang dihapus
-                    resetDetailPanel();       // Kosongkan panel detail
+                    handleRefreshTabel(null);
+                    resetDetailPanel();
                 } else {
                     tampilkanAlert(Alert.AlertType.ERROR, "Gagal", "Data tidak ditemukan atau gagal dihapus.");
                 }
@@ -306,13 +312,17 @@ public class MainController {
         alert.showAndWait();
     }
 
-     @FXML
-     void handleMenuPelanggan(ActionEvent event) {
+    @FXML
+    void handleMenuPelanggan(ActionEvent event) {
+        tampilkanAlert(Alert.AlertType.INFORMATION, "Data Pelanggan", "Menu Manajemen Pelanggan akan segera tersedia.");
+    }
 
-     }
+    @FXML
+    void handleMenuLayanan(ActionEvent event) {
+        tampilkanAlert(Alert.AlertType.INFORMATION, "Data Layanan", "Menu Manajemen Layanan & Harga akan segera tersedia.");
+    }
 
-     @FXML
-     void handleMenuLayanan(ActionEvent event) {
-
-     }
+    private void handleMenuLaporan() {
+        tampilkanAlert(Alert.AlertType.INFORMATION, "Laporan", "Fitur Laporan Pendapatan belum tersedia.");
+    }
 }

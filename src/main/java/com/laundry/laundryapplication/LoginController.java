@@ -78,11 +78,7 @@ public class LoginController {
             mainStage.show();
         } catch (IOException e) {
             e.printStackTrace();
-            Alert alert = new Alert(Alert.AlertType.ERROR);
-            alert.setTitle("Error Kritis");
-            alert.setHeaderText("Gagal Memuat Aplikasi Utama");
-            alert.setContentText("Aplikasi tidak dapat dimuat: " + e.getMessage());
-            alert.showAndWait();
+            tampilkanAlert(Alert.AlertType.ERROR, "Error Kritis", "Aplikasi tidak dapat dimuat: " + e.getMessage());
         }
     }
 
