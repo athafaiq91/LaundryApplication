@@ -11,6 +11,7 @@ version = "1.0-SNAPSHOT"
 
 repositories {
     mavenCentral()
+    maven { url = uri("https://jaspersoft.jfrog.io/jaspersoft/third-party-ce-artifacts/") }
 }
 
 val junitVersion = "5.12.1"
@@ -37,9 +38,12 @@ javafx {
 
 dependencies {
     runtimeOnly("mysql:mysql-connector-java:8.0.33")
-
     testImplementation("org.junit.jupiter:junit-jupiter-api:${junitVersion}")
     testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine:${junitVersion}")
+
+    implementation("net.sf.jasperreports:jasperreports:6.20.6") {
+        exclude(group = "com.lowagie", module = "itext")
+    }
 }
 
 tasks.withType<Test> {

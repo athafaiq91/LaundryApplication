@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports"
+              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd"
+              name="NotaPembayaran" pageWidth="595" pageHeight="421" orientation="Landscape" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20">
+
+    <parameter name="nomorNota" class="java.lang.String"/>
+
+    <queryString>
+        <![CDATA[
+        SELECT t.nomor_nota, t.tanggal_masuk, t.estimasi_selesai, t.berat_kg, t.total_harga, t.catatan,
+               p.nama_pelanggan, p.no_telepon,
+               l.nama_layanan, l.harga_per_kilo
+        FROM transaksi t
+        JOIN pelanggan p ON t.id_pelanggan = p.id_pelanggan
+        JOIN layanan l ON t.id_layanan = l.id_layanan
+        WHERE t.nomor_nota = $P{nomorNota}
+        ]]>
+    </queryString>
+
+    <field name="nomor_nota" class="java.lang.String"/>
+    <field name="tanggal_masuk" class="java.sql.Timestamp"/>
+    <field name="estimasi_selesai" class="java.sql.Date"/>
+    <field name="berat_kg" class="java.lang.Double"/>
+    <field name="total_harga" class="java.lang.Double"/>
+    <field name="catatan" class="java.lang.String"/>
+    <field name="nama_pelanggan" class="java.lang.String"/>
+    <field name="no_telepon" class="java.lang.String"/>
+    <field name="nama_layanan" class="java.lang.String"/>
+    <field name="harga_per_kilo" class="java.lang.Double"/>
+
+    <title>
+        <band height="80" splitType="Stretch">
+            <staticText>
+                <reportElement x="0" y="0" width="555" height="30"/>
+                <textElement textAlignment="Center" verticalAlignment="Middle">
+                    <font size="20" isBold="true"/>
+                </textElement>
+                <text><![CDATA[LAUNDRY JURAGAN KUCEK]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="0" y="30" width="555" height="20"/>
+                <textElement textAlignment="Center"/>
+                <text><![CDATA[Jl. Kayu Jati V No. 33a, Rawamangun | Telp: 0852-1158-1598]]></text>
+            </staticText>
+            <line>
+                <reportElement x="0" y="60" width="555" height="1"/>
+                <graphicElement><pen lineWidth="2.0"/></graphicElement>
+            </line>
+        </band>
+    </title>
+
+    <pageHeader>
+        <band height="90" splitType="Stretch">
+            <staticText>
+                <reportElement x="0" y="10" width="80" height="20"/>
+                <textElement><font isBold="true"/></textElement>
+                <text><![CDATA[No. Nota]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="90" y="10" width="150" height="20"/>
+                <textFieldExpression><![CDATA[": " + $F{nomor_nota}]]></textFieldExpression>
+            </textField>
+
+            <staticText>
+                <reportElement x="0" y="35" width="80" height="20"/>
+                <textElement><font isBold="true"/></textElement>
+                <text><![CDATA[Pelanggan]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="90" y="35" width="150" height="20"/>
+                <textFieldExpression><![CDATA[": " + $F{nama_pelanggan}]]></textFieldExpression>
+            </textField>
+
+            <staticText>
+                <reportElement x="0" y="60" width="80" height="20"/>
+                <textElement><font isBold="true"/></textElement>
+                <text><![CDATA[No. HP]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="90" y="60" width="150" height="20"/>
+                <textFieldExpression><![CDATA[": " + $F{no_telepon}]]></textFieldExpression>
+            </textField>
+
+            <staticText>
+                <reportElement x="300" y="10" width="100" height="20"/>
+                <textElement><font isBold="true"/></textElement>
+                <text><![CDATA[Tanggal Masuk]]></text>
+            </staticText>
+            <textField pattern="dd/MM/yyyy HH:mm">
+                <reportElement x="400" y="10" width="150" height="20"/>
+                <textFieldExpression><![CDATA[": " + $F{tanggal_masuk}]]></textFieldExpression>
+            </textField>
+
+            <staticText>
+                <reportElement x="300" y="35" width="100" height="20"/>
+                <textElement><font isBold="true"/></textElement>
+                <text><![CDATA[Estimasi Selesai]]></text>
+            </staticText>
+            <textField pattern="dd/MM/yyyy">
+                <reportElement x="400" y="35" width="150" height="20"/>
+                <textFieldExpression><![CDATA[": " + $F{estimasi_selesai}]]></textFieldExpression>
+            </textField>
+        </band>
+    </pageHeader>
+
+    <detail>
+        <band height="130" splitType="Stretch">
+            <rectangle>
+                <reportElement x="0" y="0" width="555" height="120"/>
+            </rectangle>
+
+            <staticText>
+                <reportElement x="20" y="20" width="100" height="20"/>
+                <textElement><font isBold="true"/></textElement>
+                <text><![CDATA[Layanan]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="130" y="20" width="200" height="20"/>
+                <textFieldExpression><![CDATA[": " + $F{nama_layanan}]]></textFieldExpression>
+            </textField>
+
+            <staticText>
+                <reportElement x="20" y="50" width="100" height="20"/>
+                <textElement><font isBold="true"/></textElement>
+                <text><![CDATA[Berat (Kg)]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="130" y="50" width="200" height="20"/>
+                <textFieldExpression><![CDATA[": " + $F{berat_kg} + " Kg"]]></textFieldExpression>
+            </textField>
+
+            <staticText>
+                <reportElement x="20" y="80" width="100" height="20"/>
+                <textElement><font isBold="true"/></textElement>
+                <text><![CDATA[Harga / Kg]]></text>
+            </staticText>
+            <textField pattern="Rp #,##0">
+                <reportElement x="130" y="80" width="200" height="20"/>
+                <textFieldExpression><![CDATA[": Rp " + $F{harga_per_kilo}]]></textFieldExpression>
+            </textField>
+
+            <staticText>
+                <reportElement x="350" y="40" width="180" height="30"/>
+                <textElement textAlignment="Center" verticalAlignment="Middle">
+                    <font size="14" isBold="true"/>
+                </textElement>
+                <text><![CDATA[TOTAL BAYAR]]></text>
+            </staticText>
+            <textField pattern="Rp #,##0">
+                <reportElement x="350" y="70" width="180" height="40"/>
+                <box>
+                    <pen lineWidth="1.0" lineStyle="Dashed"/>
+                </box>
+                <textElement textAlignment="Center" verticalAlignment="Middle">
+                    <font size="18" isBold="true"/>
+                </textElement>
+                <textFieldExpression><![CDATA[$F{total_harga}]]></textFieldExpression>
+            </textField>
+        </band>
+    </detail>
+
+    <pageFooter>
+        <band height="50">
+            <staticText>
+                <reportElement x="0" y="10" width="555" height="20"/>
+                <textElement textAlignment="Center" verticalAlignment="Middle">
+                    <font isItalic="true"/>
+                </textElement>
+                <text><![CDATA[Terima kasih telah mempercayakan pakaian Anda kepada kami.]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="0" y="30" width="555" height="20"/>
+                <textElement textAlignment="Center" verticalAlignment="Middle">
+                    <font size="8"/>
+                </textElement>
+                <text><![CDATA[*Harap bawa nota ini saat pengambilan barang.]]></text>
+            </staticText>
+        </band>
+    </pageFooter>
+</jasperReport>

@@ -17,6 +17,14 @@ import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.HashMap;
+import java.util.Map;
+import net.sf.jasperreports.engine.*;
+import net.sf.jasperreports.engine.design.JasperDesign;
+import net.sf.jasperreports.engine.xml.JRXmlLoader;
+import net.sf.jasperreports.view.JasperViewer;
+import java.io.InputStream;
+
 
 public class NewOrderController {
 
@@ -211,12 +219,38 @@ public class NewOrderController {
                 ps.setDate(6, java.sql.Date.valueOf(estimasiSelesai));
                 ps.setString(7, catatan);
                 ps.executeUpdate();
-                tampilkanAlert(Alert.AlertType.INFORMATION, "Sukses", "Order baru berhasil disimpan dengan nomor nota: " + nomorNota);
+                tampilkanAlert(Alert.AlertType.INFORMATION, "Sukses", "Order berhasil disimpan! Nota akan segera dicetak.");
+                cetakNotaTransaksi(nomorNota);
                 handleBatal(null);
             }
         } catch (SQLException e) {
             e.printStackTrace();
             tampilkanAlert(Alert.AlertType.ERROR, "Database Error", "Gagal menyimpan order: " + e.getMessage());
+        }
+    }
+
+    private void cetakNotaTransaksi(String nomorNota) {
+        try (Connection conn = DatabaseConnection.getConnection()) {
+            InputStream reportStream = getClass().getResourceAsStream("/com/laundry/laundryapplication/nota_pembayaran.jrxml");
+
+            if (reportStream == null) {
+                tampilkanAlert(Alert.AlertType.ERROR, "Error", "File desain nota tidak ditemukan!");
+                return;
+            }
+
+            JasperDesign jasperDesign = JRXmlLoader.load(reportStream);
+            JasperReport jasperReport = JasperCompileManager.compileReport(jasperDesign);
+
+            Map<String, Object> parameters = new HashMap<>();
+            parameters.put("nomorNota", nomorNota);
+
+            JasperPrint jasperPrint = JasperFillManager.fillReport(jasperReport, parameters, conn);
+
+            JasperViewer.viewReport(jasperPrint, false);
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            tampilkanAlert(Alert.AlertType.ERROR, "Gagal Mencetak", "Terjadi kesalahan saat mencetak nota: " + e.getMessage());
         }
     }
 

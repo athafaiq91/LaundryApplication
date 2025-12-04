@@ -23,12 +23,19 @@ import java.io.FileWriter;
 import java.io.Writer;
 import java.io.BufferedReader;
 import java.io.FileReader;
-import java.util.StringTokenizer;
 import java.io.IOException;
+import java.io.InputStream;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import net.sf.jasperreports.engine.*;
+import net.sf.jasperreports.engine.design.JasperDesign;
+import net.sf.jasperreports.engine.xml.JRXmlLoader;
+import net.sf.jasperreports.view.JasperViewer;
+import java.util.StringTokenizer;
+import java.util.HashMap;
+import java.util.Map;
 
 import java.util.Optional;
 
@@ -384,7 +391,32 @@ public class MainController {
             tampilkanAlert(Alert.AlertType.WARNING, "Peringatan", "Pilih order terlebih dahulu.");
             return;
         }
-        tampilkanAlert(Alert.AlertType.INFORMATION, "Info", "Fitur Cetak Nota untuk " + transaksiTerpilih.getNomorNota() + " belum diimplementasi.");
+        cetakNotaTransaksi(transaksiTerpilih.getNomorNota());
+    }
+
+    private void cetakNotaTransaksi(String nomorNota) {
+        try (Connection conn = DatabaseConnection.getConnection()) {
+            InputStream reportStream = getClass().getResourceAsStream("/com/laundry/laundryapplication/nota_pembayaran.jrxml");
+
+            if (reportStream == null) {
+                tampilkanAlert(Alert.AlertType.ERROR, "Error", "File desain nota tidak ditemukan!");
+                return;
+            }
+
+            JasperDesign jasperDesign = JRXmlLoader.load(reportStream);
+            JasperReport jasperReport = JasperCompileManager.compileReport(jasperDesign);
+
+            Map<String, Object> parameters = new HashMap<>();
+            parameters.put("nomorNota", nomorNota);
+
+            JasperPrint jasperPrint = JasperFillManager.fillReport(jasperReport, parameters, conn);
+
+            JasperViewer.viewReport(jasperPrint, false);
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            tampilkanAlert(Alert.AlertType.ERROR, "Gagal Mencetak", "Terjadi kesalahan saat mencetak nota: " + e.getMessage());
+        }
     }
 
     @FXML
@@ -446,7 +478,24 @@ public class MainController {
         tampilkanAlert(Alert.AlertType.INFORMATION, "Data Layanan", "Menu Manajemen Layanan & Harga akan segera tersedia.");
     }
 
+    @FXML
     private void handleMenuLaporan() {
-        tampilkanAlert(Alert.AlertType.INFORMATION, "Laporan", "Fitur Laporan Pendapatan belum tersedia.");
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("laporan-view.fxml"));
+            Parent root = loader.load();
+
+            Stage stage = new Stage();
+            stage.setTitle("Cetak Laporan Pendapatan");
+            stage.setScene(new Scene(root));
+            stage.initModality(Modality.APPLICATION_MODAL);
+            stage.setResizable(false);
+            stage.showAndWait();
+
+        } catch (IOException e) {
+            e.printStackTrace();
+            tampilkanAlert(Alert.AlertType.ERROR, "Error", "Gagal membuka menu laporan: " + e.getMessage());
+        }
     }
+
+
 }
