@@ -1,143 +1,119 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.geometry.Insets?>
-<?import javafx.scene.control.Button?>
-<?import javafx.scene.control.ComboBox?>
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.control.MenuBar?>
-<?import javafx.scene.control.Menu?>
-<?import javafx.scene.control.MenuItem?>
-<?import javafx.scene.control.SplitPane?>
-<?import javafx.scene.control.TableColumn?>
-<?import javafx.scene.control.TableView?>
-<?import javafx.scene.layout.BorderPane?>
-<?import javafx.scene.layout.VBox?>
-<?import javafx.scene.text.Font?>
-<?import javafx.scene.layout.HBox?>
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
 
-<BorderPane prefHeight="700.0" prefWidth="1100.0" stylesheets="@styles.css"
-            xmlns="http://javafx.com/javafx/11.0.1" xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="com.laundry.laundryapplication.MainController">
+<BorderPane prefHeight="700.0" prefWidth="1100.0" stylesheets="@styles.css" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.laundry.laundryapplication.MainController">
     <top>
         <MenuBar BorderPane.alignment="CENTER">
             <Menu mnemonicParsing="false" text="File">
-                <MenuItem mnemonicParsing="false" text="Keluar"/>
+                <MenuItem mnemonicParsing="false" text="Export Data ke CSV..." onAction="#handleExportCSV"/>
+                <MenuItem mnemonicParsing="false" text="Import Data Pelanggan..." onAction="#handleImportPelanggan"/>
+                <SeparatorMenuItem />
+                <MenuItem mnemonicParsing="false" text="Keluar" onAction="#handleKeluar"/>
             </Menu>
             <Menu mnemonicParsing="false" text="Manajemen Data">
-                <MenuItem fx:id="menuPelanggan" mnemonicParsing="false" text="Data Pelanggan..."/>
-                <MenuItem fx:id="menuLayanan" mnemonicParsing="false" text="Data Layanan/Harga..."/>
+                <MenuItem fx:id="menuPelanggan" mnemonicParsing="false" text="Data Pelanggan..." />
+                <MenuItem fx:id="menuLayanan" mnemonicParsing="false" text="Data Layanan/Harga..." />
             </Menu>
             <Menu mnemonicParsing="false" text="Laporan">
-                <MenuItem fx:id="menuLaporan" mnemonicParsing="false" text="Laporan Pendapatan..."/>
+                <MenuItem fx:id="menuLaporan" mnemonicParsing="false" text="Laporan Pendapatan..." />
             </Menu>
         </MenuBar>
     </top>
     <center>
-        <SplitPane dividerPositions="0.65" prefHeight="160.0" prefWidth="200.0" BorderPane.alignment="CENTER" style="-fx-background-color: transparent;">
+        <SplitPane dividerPositions="0.65" prefHeight="160.0" prefWidth="200.0" style="-fx-background-color: transparent;" BorderPane.alignment="CENTER">
             <VBox spacing="15.0">
                 <padding>
-                    <Insets bottom="20.0" left="20.0" right="10.0" top="20.0"/>
+                    <Insets bottom="20.0" left="20.0" right="10.0" top="20.0" />
                 </padding>
 
                 <HBox alignment="CENTER_LEFT" spacing="10.0">
-                    <Button fx:id="btnOrderBaru" mnemonicParsing="false" onAction="#handleOrderBaru"
-                            text="+ Terima Laundry Baru" styleClass="btn-success">
+                    <Button fx:id="btnOrderBaru" mnemonicParsing="false" onAction="#handleOrderBaru" styleClass="btn-success" text="+ Terima Laundry Baru">
                         <font>
-                            <Font size="14.0"/>
+                            <Font size="14.0" />
                         </font>
                     </Button>
-                    <Button fx:id="btnRefresh" mnemonicParsing="false" onAction="#handleRefreshTabel"
-                            text="Muat Ulang" styleClass="button"/>
+                    <Button fx:id="btnRefresh" mnemonicParsing="false" onAction="#handleRefreshTabel" styleClass="button" text="Muat Ulang" />
                 </HBox>
 
-                <HBox alignment="CENTER_LEFT" spacing="10.0" styleClass="card-pane" style="-fx-padding: 10;">
+                <HBox alignment="CENTER_LEFT" spacing="10.0" style="-fx-padding: 10;" styleClass="card-pane">
                     <Label text="Filter Status:">
                         <font>
-                            <Font name="System Bold" size="12.0"/>
+                            <Font name="System Bold" size="12.0" />
                         </font>
                     </Label>
-                    <ComboBox fx:id="comboFilterStatus" prefWidth="200.0" promptText="Tampilkan Semua"/>
+                    <ComboBox fx:id="comboFilterStatus" prefWidth="200.0" promptText="Tampilkan Semua" />
                 </HBox>
 
                 <TableView fx:id="tabelOrder" VBox.vgrow="ALWAYS">
                     <columns>
-                        <TableColumn fx:id="colStatus" prefWidth="110.0" text="Status"/>
-                        <TableColumn fx:id="colNomorNota" prefWidth="120.0" text="No. Nota"/>
-                        <TableColumn fx:id="colPelanggan" prefWidth="150.0" text="Pelanggan"/>
-                        <TableColumn fx:id="colEstimasi" prefWidth="120.0" text="Estimasi"/>
-                        <TableColumn fx:id="colTotal" prefWidth="100.0" text="Total (Rp)"/>
-                        <TableColumn fx:id="colTglMasuk" prefWidth="130.0" text="Tgl Masuk"/>
+                        <TableColumn fx:id="colStatus" prefWidth="110.0" text="Status" />
+                        <TableColumn fx:id="colNomorNota" prefWidth="120.0" text="No. Nota" />
+                        <TableColumn fx:id="colPelanggan" prefWidth="150.0" text="Pelanggan" />
+                        <TableColumn fx:id="colEstimasi" prefWidth="120.0" text="Estimasi" />
+                        <TableColumn fx:id="colTotal" prefWidth="100.0" text="Total (Rp)" />
+                        <TableColumn fx:id="colTglMasuk" prefWidth="130.0" text="Tgl Masuk" />
                     </columns>
                     <columnResizePolicy>
-                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
                     </columnResizePolicy>
                 </TableView>
             </VBox>
 
             <VBox spacing="20.0">
                 <padding>
-                    <Insets bottom="20.0" left="10.0" right="20.0" top="20.0"/>
+                    <Insets bottom="20.0" left="10.0" right="20.0" top="20.0" />
                 </padding>
 
-                <VBox fx:id="panelDetail" alignment="TOP_CENTER" spacing="15.0" styleClass="card-pane" VBox.vgrow="ALWAYS">
+                <VBox fx:id="panelDetail" alignment="TOP_CENTER" prefHeight="627.0" prefWidth="350.0" spacing="15.0" styleClass="card-pane" VBox.vgrow="ALWAYS">
 
-                    <Label text="Detail Order" styleClass="header-title"/>
+                    <Label styleClass="header-title" text="Detail Order" />
 
-                    <Label fx:id="labelInstruksi" text="Pilih salah satu order di tabel untuk melihat detail dan melakukan aksi."
-                           textAlignment="CENTER" wrapText="true" textFill="#888888"/>
+                    <Label fx:id="labelInstruksi" text="Pilih salah satu order di tabel untuk melihat detail dan melakukan aksi." textAlignment="CENTER" textFill="#888888" wrapText="true" />
 
                     <VBox fx:id="detailKonten" spacing="15.0" visible="false">
                         <VBox spacing="5.0">
-                            <Label text="Nomor Nota" styleClass="label-info"/>
-                            <Label fx:id="detailNomorNota" text="-" style="-fx-font-size: 18; -fx-font-weight: bold;"/>
+                            <Label styleClass="label-info" text="Nomor Nota" />
+                            <Label fx:id="detailNomorNota" style="-fx-font-size: 18; -fx-font-weight: bold;" text="-" />
                         </VBox>
 
                         <VBox spacing="5.0">
-                            <Label text="Pelanggan" styleClass="label-info"/>
-                            <Label fx:id="detailPelanggan" text="-" style="-fx-font-size: 16;"/>
+                            <Label styleClass="label-info" text="Pelanggan" />
+                            <Label fx:id="detailPelanggan" style="-fx-font-size: 16;" text="-" />
                         </VBox>
 
                         <VBox spacing="5.0">
-                            <Label text="Status Saat Ini" styleClass="label-info"/>
-                            <Label fx:id="detailStatus" text="-" style="-fx-font-size: 16; -fx-font-weight: bold; -fx-text-fill: #007bff;"/>
+                            <Label styleClass="label-info" text="Status Saat Ini" />
+                            <Label fx:id="detailStatus" style="-fx-font-size: 16; -fx-font-weight: bold; -fx-text-fill: #007bff;" text="-" />
                         </VBox>
 
-                        <Label text="Proses Selanjutnya:" styleClass="section-title">
+                        <Label styleClass="section-title" text="Proses Selanjutnya:">
                             <VBox.margin>
-                                <Insets top="20.0" bottom="10.0"/>
+                                <Insets bottom="10.0" top="20.0" />
                             </VBox.margin>
                         </Label>
 
-                        <Button fx:id="btnAksiCuci" onAction="#handleUpdateStatus"
-                                prefHeight="45.0" maxWidth="Infinity" text="Mulai Cuci"
-                                styleClass="btn-primary" userData="Dicuci"/>
+                        <Button fx:id="btnAksiCuci" maxWidth="Infinity" onAction="#handleUpdateStatus" prefHeight="45.0" styleClass="btn-primary" text="Mulai Cuci" userData="Dicuci" />
 
-                        <Button fx:id="btnAksiKering" onAction="#handleUpdateStatus"
-                                prefHeight="45.0" maxWidth="Infinity" text="Selesai Kering"
-                                styleClass="btn-primary" userData="Dikeringkan"/>
+                        <Button fx:id="btnAksiKering" maxWidth="Infinity" onAction="#handleUpdateStatus" prefHeight="45.0" styleClass="btn-primary" text="Selesai Kering" userData="Dikeringkan" />
 
-                        <Button fx:id="btnAksiSetrika" onAction="#handleUpdateStatus"
-                                prefHeight="45.0" maxWidth="Infinity" text="Selesai Setrika"
-                                styleClass="btn-primary" userData="Disetrika"/>
+                        <Button fx:id="btnAksiSetrika" maxWidth="Infinity" onAction="#handleUpdateStatus" prefHeight="45.0" styleClass="btn-primary" text="Selesai Setrika" userData="Disetrika" />
 
-                        <Button fx:id="btnAksiSiap" onAction="#handleUpdateStatus"
-                                prefHeight="45.0" maxWidth="Infinity" text="Tandai Siap Diambil"
-                                styleClass="btn-info" userData="Siap Diambil"/>
+                        <Button fx:id="btnAksiSiap" maxWidth="Infinity" onAction="#handleUpdateStatus" prefHeight="45.0" styleClass="btn-info" text="Tandai Siap Diambil" userData="Siap Diambil" />
 
-                        <Button fx:id="btnAksiSelesai" onAction="#handleUpdateStatus"
-                                prefHeight="45.0" maxWidth="Infinity" text="Selesai (Sudah Diambil)"
-                                styleClass="btn-success" userData="Selesai"/>
+                        <Button fx:id="btnAksiSelesai" maxWidth="Infinity" onAction="#handleUpdateStatus" prefHeight="45.0" styleClass="btn-success" text="Selesai (Sudah Diambil)" userData="Selesai" />
 
-                        <Button fx:id="btnCetakNota" onAction="#handleCetakNota"
-                                maxWidth="Infinity" text="Cetak Ulang Nota" styleClass="button">
+                        <Button fx:id="btnCetakNota" maxWidth="Infinity" onAction="#handleCetakNota" styleClass="button" text="Cetak Ulang Nota">
                             <VBox.margin>
-                                <Insets top="20.0"/>
+                                <Insets top="20.0" />
                             </VBox.margin>
                         </Button>
-                        <Button fx:id="btnHapus" onAction="#handleHapusTransaksi"
-                                maxWidth="Infinity" text="Hapus Data Order" styleClass="btn-danger">
+                        <Button fx:id="btnHapus" maxWidth="Infinity" onAction="#handleHapusTransaksi" styleClass="btn-danger" text="Hapus Data Order">
                             <VBox.margin>
-                                <Insets top="10.0"/>
+                                <Insets top="10.0" />
                             </VBox.margin>
                         </Button>
                     </VBox>

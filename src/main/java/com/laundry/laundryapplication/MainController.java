@@ -12,15 +12,24 @@ import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.VBox;
+import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonType;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
+import javafx.stage.FileChooser;
+import java.io.File;
+import java.io.BufferedWriter;
+import java.io.FileWriter;
+import java.io.Writer;
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.util.StringTokenizer;
 import java.io.IOException;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import javafx.scene.control.Alert;
-import javafx.scene.control.ButtonType;
+
 import java.util.Optional;
 
 public class MainController {
@@ -251,6 +260,121 @@ public class MainController {
         } catch (IOException e) {
             e.printStackTrace();
             tampilkanAlert(Alert.AlertType.ERROR, "Error", "Gagal membuka form order baru: " + e.getMessage());
+        }
+    }
+
+    @FXML
+    void handleExportCSV(ActionEvent event) {
+        FileChooser fileChooser = new FileChooser();
+        fileChooser.setTitle("Simpan Data Transaksi");
+        fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("CSV Files", "*.csv"));
+        fileChooser.setInitialFileName("Data_Transaksi_Laundry.csv");
+
+        Stage stage = (Stage) tabelOrder.getScene().getWindow();
+        File file = fileChooser.showSaveDialog(stage);
+
+        if (file != null) {
+            saveDataToCSV(file);
+        }
+    }
+
+    private void saveDataToCSV(File file) {
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(file))) {
+            writer.write("ID Transaksi,Nomor Nota,Nama Pelanggan,Status,Estimasi Selesai,Tanggal Masuk,Total Harga (Rp)");
+            writer.newLine();
+
+            for (Transaksi t : daftarTransaksi) {
+                String line = String.format("%d,%s,%s,%s,%s,%s,%.2f",
+                        t.getIdTransaksi(),
+                        escapeCSV(t.getNomorNota()),
+                        escapeCSV(t.getNamaPelanggan()),
+                        t.getStatus(),
+                        t.getEstimasiSelesai(),
+                        t.getTanggalMasuk(),
+                        t.getTotalHarga()
+                );
+                writer.write(line);
+                writer.newLine();
+            }
+
+            tampilkanAlert(Alert.AlertType.INFORMATION, "Sukses", "Data berhasil diexport ke:\n" + file.getAbsolutePath());
+
+        } catch (IOException e) {
+            e.printStackTrace();
+            tampilkanAlert(Alert.AlertType.ERROR, "Export Gagal", "Terjadi kesalahan saat menyimpan file: " + e.getMessage());
+        }
+    }
+
+    private String escapeCSV(String data) {
+        if (data == null) return "";
+        if (data.contains(",") || data.contains("\"") || data.contains("\n")) {
+            data = data.replace("\"", "\"\"");
+            return "\"" + data + "\"";
+        }
+        return data;
+    }
+
+    @FXML
+    void handleImportPelanggan(ActionEvent event) {
+        FileChooser fileChooser = new FileChooser();
+        fileChooser.setTitle("Pilih File Data Pelanggan");
+        fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("CSV Files", "*.csv"));
+
+        Stage stage = (Stage) tabelOrder.getScene().getWindow();
+        File file = fileChooser.showOpenDialog(stage);
+
+        if (file != null) {
+            readPelangganFromCSV(file);
+        }
+    }
+
+    private void readPelangganFromCSV(File file) {
+        String sql = "INSERT INTO pelanggan (nama_pelanggan, no_telepon) VALUES (?, ?)";
+        int successCount = 0;
+        int failCount = 0;
+
+        try (BufferedReader reader = new BufferedReader(new FileReader(file));
+             Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            String line;
+
+            while ((line = reader.readLine()) != null) {
+                String[] data = line.split(",");
+
+                if (data.length >= 2) {
+                    String nama = data[0].trim();
+                    String noTelp = data[1].trim();
+
+                    ps.setString(1, nama);
+                    ps.setString(2, noTelp);
+                    ps.addBatch();
+                    successCount++;
+                } else {
+                    failCount++;
+                }
+            }
+            ps.executeBatch();
+
+            tampilkanAlert(Alert.AlertType.INFORMATION, "Import Selesai",
+                    "Berhasil mengimport " + successCount + " pelanggan.\nGagal: " + failCount);
+
+        } catch (IOException | SQLException e) {
+            e.printStackTrace();
+            tampilkanAlert(Alert.AlertType.ERROR, "Gagal Import", "Error saat membaca file: " + e.getMessage());
+        }
+    }
+
+    @FXML
+    void handleKeluar(ActionEvent event) {
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+        alert.setTitle("Konfirmasi Keluar");
+        alert.setHeaderText(null);
+        alert.setContentText("Apakah Anda yakin ingin keluar dari aplikasi?");
+
+        Optional<ButtonType> result = alert.showAndWait();
+        if (result.isPresent() && result.get() == ButtonType.OK) {
+            System.exit(0);
         }
     }
 

@@ -32,4 +32,16 @@ public class Transaksi {
     public String getStatus() { return status.get(); }
     public String getNamaPelanggan() { return namaPelanggan.get(); }
     public String getNomorNota() { return nomorNota.get(); }
+
+    public String getEstimasiSelesai() {
+        return estimasiSelesai.get();
+    }
+
+    public String getTanggalMasuk() {
+        return tanggalMasuk.get();
+    }
+
+    public double getTotalHarga() {
+        return totalHarga.get();
+    }
 }
