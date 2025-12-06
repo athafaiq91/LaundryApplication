@@ -36,7 +36,7 @@
                             <Font size="14.0" />
                         </font>
                     </Button>
-                    <Button fx:id="btnRefresh" mnemonicParsing="false" onAction="#handleRefreshTabel" styleClass="button" text="Muat Ulang" />
+                    <Button mnemonicParsing="false" onAction="#handleRefreshTabel" styleClass="button" text="Muat Ulang" />
                 </HBox>
 
                 <HBox alignment="CENTER_LEFT" spacing="10.0" style="-fx-padding: 10;" styleClass="card-pane">

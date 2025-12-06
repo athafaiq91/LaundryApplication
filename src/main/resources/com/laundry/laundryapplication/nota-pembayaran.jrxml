@@ -2,9 +2,9 @@
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports"
               xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
               xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd"
-              name="NotaPembayaran" pageWidth="595" pageHeight="421" orientation="Landscape" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20">
+              name="NotaPembayaran" pageHeight="421" orientation="Landscape" topMargin="20" bottomMargin="20">
 
-    <parameter name="nomorNota" class="java.lang.String"/>
+    <parameter name="nomorNota"/>
 
     <queryString>
         <![CDATA[
@@ -18,15 +18,15 @@
         ]]>
     </queryString>
 
-    <field name="nomor_nota" class="java.lang.String"/>
+    <field name="nomor_nota"/>
     <field name="tanggal_masuk" class="java.sql.Timestamp"/>
     <field name="estimasi_selesai" class="java.sql.Date"/>
     <field name="berat_kg" class="java.lang.Double"/>
     <field name="total_harga" class="java.lang.Double"/>
-    <field name="catatan" class="java.lang.String"/>
-    <field name="nama_pelanggan" class="java.lang.String"/>
-    <field name="no_telepon" class="java.lang.String"/>
-    <field name="nama_layanan" class="java.lang.String"/>
+    <field name="catatan"/>
+    <field name="nama_pelanggan"/>
+    <field name="no_telepon"/>
+    <field name="nama_layanan"/>
     <field name="harga_per_kilo" class="java.lang.Double"/>
 
     <title>

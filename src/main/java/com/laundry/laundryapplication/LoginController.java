@@ -1,7 +1,6 @@
 package com.laundry.laundryapplication;
 
 import com.laundry.laundryapplication.utils.DatabaseConnection;
-import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
@@ -28,7 +27,7 @@ public class LoginController {
     private Label labelError;
 
     @FXML
-    void handleLogin(ActionEvent event) {
+    void handleLogin() {
         String username = fieldUsername.getText();
         String password = fieldPassword.getText();
 
@@ -78,13 +77,13 @@ public class LoginController {
             mainStage.show();
         } catch (IOException e) {
             e.printStackTrace();
-            tampilkanAlert(Alert.AlertType.ERROR, "Error Kritis", "Aplikasi tidak dapat dimuat: " + e.getMessage());
+            tampilkanAlert("Aplikasi tidak dapat dimuat: " + e.getMessage());
         }
     }
 
-    private void tampilkanAlert(Alert.AlertType type, String title, String content) {
-        Alert alert = new Alert(type);
-        alert.setTitle(title);
+    private void tampilkanAlert(String content) {
+        Alert alert = new Alert(Alert.AlertType.ERROR);
+        alert.setTitle("Error Kritis");
         alert.setHeaderText(null);
         alert.setContentText(content);
         alert.showAndWait();

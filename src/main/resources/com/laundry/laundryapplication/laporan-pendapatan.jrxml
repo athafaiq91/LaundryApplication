@@ -2,7 +2,7 @@
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports"
               xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
               xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd"
-              name="LaporanPendapatan" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20">
+              name="LaporanPendapatan" topMargin="20" bottomMargin="20">
 
     <property name="com.jaspersoft.studio.data.defaultdataadapter" value="One Empty Record"/>
 
@@ -23,8 +23,8 @@
         </conditionalStyle>
     </style>
 
-    <parameter name="startDate" class="java.lang.String"/>
-    <parameter name="endDate" class="java.lang.String"/>
+    <parameter name="startDate"/>
+    <parameter name="endDate"/>
 
     <queryString>
         <![CDATA[
@@ -35,11 +35,11 @@
         ]]>
     </queryString>
 
-    <field name="nomor_nota" class="java.lang.String"/>
+    <field name="nomor_nota"/>
     <field name="tanggal_masuk" class="java.sql.Timestamp"/>
     <field name="total_harga" class="java.lang.Double"/>
-    <field name="nama_pelanggan" class="java.lang.String"/>
-    <field name="status" class="java.lang.String"/>
+    <field name="nama_pelanggan"/>
+    <field name="status"/>
 
     <variable name="totalPendapatan" class="java.lang.Double" calculation="Sum">
         <variableExpression><![CDATA[$F{status}.equalsIgnoreCase("Dibatalkan") ? 0.0 : $F{total_harga}]]></variableExpression>

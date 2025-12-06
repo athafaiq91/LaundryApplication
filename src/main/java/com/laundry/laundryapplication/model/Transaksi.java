@@ -22,12 +22,6 @@ public class Transaksi {
     }
 
     public int getIdTransaksi() { return idTransaksi.get(); }
-    public StringProperty nomorNotaProperty() { return nomorNota; }
-    public StringProperty namaPelangganProperty() { return namaPelanggan; }
-    public StringProperty statusProperty() { return status; }
-    public StringProperty estimasiSelesaiProperty() { return estimasiSelesai; }
-    public StringProperty tanggalMasukProperty() { return tanggalMasuk; }
-    public DoubleProperty totalHargaProperty() { return totalHarga; }
 
     public String getStatus() { return status.get(); }
     public String getNamaPelanggan() { return namaPelanggan.get(); }

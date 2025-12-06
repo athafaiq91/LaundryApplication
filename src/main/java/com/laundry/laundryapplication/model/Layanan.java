@@ -27,8 +27,7 @@ public class Layanan {
 
     @Override
     public String toString() {
-        java.text.NumberFormat currencyFormat = java.text.NumberFormat.getCurrencyInstance(new java.util.Locale("id", "ID"));
-        currencyFormat.setMaximumFractionDigits(0);
+        java.text.NumberFormat currencyFormat = java.text.NumberFormat.getCurrencyInstance(java.util.Locale.of("id", "ID"));        currencyFormat.setMaximumFractionDigits(0);
         return namaLayanan + " (" + currencyFormat.format(hargaPerKilo) + "/kg)";
     }
 }

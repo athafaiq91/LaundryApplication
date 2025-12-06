@@ -24,7 +24,7 @@
         <DatePicker fx:id="dateEnd" prefWidth="250.0" />
     </VBox>
 
-    <Button fx:id="btnCetak" text="Cetak Laporan" styleClass="btn-primary" onAction="#handleCetakLaporan" maxWidth="250.0">
+    <Button text="Cetak Laporan" styleClass="btn-primary" onAction="#handleCetakLaporan" maxWidth="250.0">
         <font>
             <Font name="System Bold" size="14.0"/>
         </font>

@@ -6,10 +6,8 @@ import com.laundry.laundryapplication.utils.DatabaseConnection;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
-import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
-import javafx.scene.input.KeyEvent;
 import javafx.stage.Stage;
 import javafx.util.StringConverter;
 import java.sql.Connection;
@@ -53,14 +51,15 @@ public class NewOrderController {
     @FXML
     public void initialize() {
         loadPelanggan();
-        FilteredList<Pelanggan> filteredPelanggan = new FilteredList<>(daftarPelanggan, p -> true);
+        FilteredList<Pelanggan> filteredPelanggan = new FilteredList<>(daftarPelanggan, _ -> true);
         comboPelanggan.setItems(filteredPelanggan);
         comboPelanggan.setEditable(true);
-        comboPelanggan.setConverter(new StringConverter<Pelanggan>() {
+        comboPelanggan.setConverter(new StringConverter<>() {
             @Override
             public String toString(Pelanggan pelanggan) {
                 return (pelanggan != null) ? pelanggan.toString() : "";
             }
+
             @Override
             public Pelanggan fromString(String string) {
                 return comboPelanggan.getItems().stream()
@@ -69,7 +68,7 @@ public class NewOrderController {
                         .orElse(null);
             }
         });
-        comboPelanggan.getEditor().textProperty().addListener((obs, oldValue, newValue) -> {
+        comboPelanggan.getEditor().textProperty().addListener((_, _, newValue) -> {
             final TextField editor = comboPelanggan.getEditor();
             final Pelanggan selected = comboPelanggan.getSelectionModel().getSelectedItem();
             if (selected != null && editor.getText().equals(selected.toString())) {
@@ -77,12 +76,10 @@ public class NewOrderController {
             }
             javafx.application.Platform.runLater(() -> {
                 if (newValue == null || newValue.isEmpty()) {
-                    filteredPelanggan.setPredicate(p -> true);
+                    filteredPelanggan.setPredicate(_ -> true);
                 } else {
                     String lowerVal = newValue.toLowerCase();
-                    filteredPelanggan.setPredicate(p -> {
-                        return p.toString().toLowerCase().contains(lowerVal);
-                    });
+                    filteredPelanggan.setPredicate(p -> p.toString().toLowerCase().contains(lowerVal));
                 }
                 if (!filteredPelanggan.isEmpty() && !comboPelanggan.isShowing()) {
                     comboPelanggan.show();
@@ -144,18 +141,16 @@ public class NewOrderController {
     }
 
     @FXML
-    void handleBeratChange(KeyEvent event) {
+    void handleBeratChange() {
         calculateTotal();
     }
 
     @FXML
-    void handleLayananChange(ActionEvent event) {
+    void handleLayananChange() {
         layananTerpilih = comboLayanan.getSelectionModel().getSelectedItem();
         if (layananTerpilih != null) {
-            // Setup format Rupiah
-            NumberFormat currencyFormat = NumberFormat.getCurrencyInstance(new Locale("id", "ID"));
-            currencyFormat.setMaximumFractionDigits(0); // PENTING: Hilangkan ,00
-
+            NumberFormat currencyFormat = NumberFormat.getCurrencyInstance(Locale.of("id", "ID"));
+            currencyFormat.setMaximumFractionDigits(0);
             labelHargaPerKilo.setText(currencyFormat.format(layananTerpilih.getHargaPerKilo()));
             labelEstimasi.setText(layananTerpilih.getEstimasiHari() + " hari");
             calculateTotal();
@@ -170,11 +165,8 @@ public class NewOrderController {
         try {
             double berat = Double.parseDouble(fieldBerat.getText());
             double total = berat * layananTerpilih.getHargaPerKilo();
-
-            // Setup format Rupiah
-            NumberFormat currencyFormat = NumberFormat.getCurrencyInstance(new Locale("id", "ID"));
-            currencyFormat.setMaximumFractionDigits(0); // PENTING: Hilangkan ,00
-
+            NumberFormat currencyFormat = NumberFormat.getCurrencyInstance(Locale.of("id", "ID"));
+            currencyFormat.setMaximumFractionDigits(0);
             labelTotalHarga.setText(currencyFormat.format(total));
         } catch (NumberFormatException e) {
             labelTotalHarga.setText("Rp 0");
@@ -182,7 +174,7 @@ public class NewOrderController {
     }
 
     @FXML
-    void handlePelangganBaru(ActionEvent event) {
+    void handlePelangganBaru() {
         TextInputDialog dialogNama = new TextInputDialog();
         dialogNama.setTitle("Pelanggan Baru");
         dialogNama.setHeaderText("Masukkan Nama Pelanggan Baru:");
@@ -225,7 +217,7 @@ public class NewOrderController {
     }
 
     @FXML
-    void handleSimpan(ActionEvent event) {
+    void handleSimpan() {
         Pelanggan p = comboPelanggan.getSelectionModel().getSelectedItem();
         if (p == null) {
             String textInput = comboPelanggan.getEditor().getText();
@@ -270,7 +262,7 @@ public class NewOrderController {
                 ps.executeUpdate();
                 tampilkanAlert(Alert.AlertType.INFORMATION, "Sukses", "Order berhasil disimpan! Nota akan segera dicetak.");
                 cetakNotaTransaksi(nomorNota);
-                handleBatal(null);
+                handleBatal();
             }
         } catch (SQLException e) {
             e.printStackTrace();
@@ -298,7 +290,7 @@ public class NewOrderController {
     }
 
     @FXML
-    void handleBatal(ActionEvent event) {
+    void handleBatal() {
         Stage stage = (Stage) btnBatal.getScene().getWindow();
         stage.close();
     }

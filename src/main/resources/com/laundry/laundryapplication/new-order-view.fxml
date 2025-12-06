@@ -28,7 +28,7 @@
         <Label text="Pilih pelanggan yang sudah terdaftar atau buat baru:" styleClass="label-info"/>
         <HBox spacing="10.0">
             <ComboBox fx:id="comboPelanggan" prefWidth="300.0" promptText="Cari nama atau No. HP..." HBox.hgrow="ALWAYS"/>
-            <Button fx:id="btnPelangganBaru" mnemonicParsing="false" onAction="#handlePelangganBaru"
+            <Button mnemonicParsing="false" onAction="#handlePelangganBaru"
                     text="+ Baru" styleClass="btn-info"/>
         </HBox>
     </VBox>
@@ -73,7 +73,7 @@
         <Button fx:id="btnBatal" mnemonicParsing="false" onAction="#handleBatal"
                 text="Batal" styleClass="btn-danger"/>
 
-        <Button fx:id="btnSimpan" mnemonicParsing="false" onAction="#handleSimpan"
+        <Button mnemonicParsing="false" onAction="#handleSimpan"
                 text="Simpan &amp; Cetak Nota" styleClass="btn-success" prefHeight="45.0">
             <font>
                 <Font name="System Bold" size="14.0"/>
