@@ -49,7 +49,7 @@ public class LaporanController {
                 return;
             }
 
-            InputStream reportStream = getClass().getResourceAsStream("laporan_pendapatan.jrxml");
+            InputStream reportStream = getClass().getResourceAsStream("laporan-pendapatan.jrxml");
             if (reportStream == null) {
                 tampilkanAlert(Alert.AlertType.ERROR, "Error File", "File laporan tidak ditemukan.");
                 return;

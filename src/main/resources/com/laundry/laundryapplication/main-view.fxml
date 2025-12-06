@@ -19,7 +19,7 @@
                 <MenuItem fx:id="menuLayanan" mnemonicParsing="false" text="Data Layanan/Harga..." />
             </Menu>
             <Menu mnemonicParsing="false" text="Laporan">
-                <MenuItem fx:id="menuLaporan" mnemonicParsing="false" text="Laporan Pendapatan..." />
+                <MenuItem fx:id="menuLaporan" mnemonicParsing="false" text="Laporan Pendapatan Bulanan" />
             </Menu>
         </MenuBar>
     </top>
@@ -97,20 +97,8 @@
                         </Label>
 
                         <Button fx:id="btnAksiCuci" maxWidth="Infinity" onAction="#handleUpdateStatus" prefHeight="45.0" styleClass="btn-primary" text="Mulai Cuci" userData="Dicuci" />
-
-                        <Button fx:id="btnAksiKering" maxWidth="Infinity" onAction="#handleUpdateStatus" prefHeight="45.0" styleClass="btn-primary" text="Selesai Kering" userData="Dikeringkan" />
-
-                        <Button fx:id="btnAksiSetrika" maxWidth="Infinity" onAction="#handleUpdateStatus" prefHeight="45.0" styleClass="btn-primary" text="Selesai Setrika" userData="Disetrika" />
-
                         <Button fx:id="btnAksiSiap" maxWidth="Infinity" onAction="#handleUpdateStatus" prefHeight="45.0" styleClass="btn-info" text="Tandai Siap Diambil" userData="Siap Diambil" />
-
                         <Button fx:id="btnAksiSelesai" maxWidth="Infinity" onAction="#handleUpdateStatus" prefHeight="45.0" styleClass="btn-success" text="Selesai (Sudah Diambil)" userData="Selesai" />
-
-                        <Button fx:id="btnCetakNota" maxWidth="Infinity" onAction="#handleCetakNota" styleClass="button" text="Cetak Ulang Nota">
-                            <VBox.margin>
-                                <Insets top="20.0" />
-                            </VBox.margin>
-                        </Button>
                         <Button fx:id="btnHapus" maxWidth="Infinity" onAction="#handleHapusTransaksi" styleClass="btn-danger" text="Hapus Data Order">
                             <VBox.margin>
                                 <Insets top="10.0" />

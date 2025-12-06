@@ -1,6 +1,6 @@
 .root {
     -fx-font-family: "Segoe UI", "Helvetica", Arial, sans-serif;
-    -fx-background-color: #f4f6f9; /* Warna latar belakang aplikasi yang lembut */
+    -fx-background-color: #f4f6f9;
     -fx-font-size: 14px;
 }
 
@@ -23,23 +23,12 @@
     -fx-effect: innerShadow(three-pass-box, rgba(0,0,0,0.2), 3, 0, 0, 1);
 }
 
-.btn-primary {
-    -fx-background-color: #007bff; /* Biru */
-}
+.btn-primary { -fx-background-color: #007bff; }
+.btn-success { -fx-background-color: #28a745; }
+.btn-info { -fx-background-color: #17a2b8; }
+.btn-danger { -fx-background-color: #dc3545; }
 
-.btn-success {
-    -fx-background-color: #28a745; /* Hijau */
-}
-
-.btn-info {
-    -fx-background-color: #17a2b8; /* Cyan */
-}
-
-.btn-danger {
-    -fx-background-color: #dc3545; /* Merah */
-}
-
-/* --- Styling Input (TextField, PasswordField, TextArea, ComboBox) --- */
+/* --- Styling Input Global (TextField, ComboBox, dll) --- */
 .text-field, .password-field, .text-area, .combo-box {
     -fx-background-color: white;
     -fx-background-radius: 4;
@@ -48,11 +37,29 @@
     -fx-padding: 8;
 }
 
+/* Efek saat diklik/fokus (Glow Biru) */
 .text-field:focused, .password-field:focused, .text-area:focused, .combo-box:focused {
     -fx-border-color: #80bdff;
     -fx-background-color: white;
     -fx-effect: dropshadow(three-pass-box, rgba(0,123,255,0.25), 5, 0, 0, 0);
 }
+
+/* === PERBAIKAN UNTUK COMBOBOX SEARCHABLE === */
+/* Menghilangkan garis/border pada TextField di dalam ComboBox agar tidak dobel */
+.combo-box .text-field {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-background-radius: 0;
+    -fx-padding: 0; /* Reset padding agar teks lurus */
+    -fx-effect: null; /* Hilangkan glow biru internal */
+}
+
+.combo-box .text-field:focused {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-effect: null;
+}
+/* =========================================== */
 
 /* --- Styling Tabel (TableView) --- */
 .table-view {

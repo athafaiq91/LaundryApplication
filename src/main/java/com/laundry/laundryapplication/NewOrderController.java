@@ -5,11 +5,13 @@ import com.laundry.laundryapplication.model.Pelanggan;
 import com.laundry.laundryapplication.utils.DatabaseConnection;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.collections.transformation.FilteredList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.input.KeyEvent;
 import javafx.stage.Stage;
+import javafx.util.StringConverter;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -24,7 +26,6 @@ import net.sf.jasperreports.engine.design.JasperDesign;
 import net.sf.jasperreports.engine.xml.JRXmlLoader;
 import net.sf.jasperreports.view.JasperViewer;
 import java.io.InputStream;
-
 
 public class NewOrderController {
 
@@ -58,6 +59,50 @@ public class NewOrderController {
     @FXML
     public void initialize() {
         loadPelanggan();
+
+        FilteredList<Pelanggan> filteredPelanggan = new FilteredList<>(daftarPelanggan, p -> true);
+        comboPelanggan.setItems(filteredPelanggan);
+        comboPelanggan.setEditable(true);
+
+        comboPelanggan.setConverter(new StringConverter<Pelanggan>() {
+            @Override
+            public String toString(Pelanggan pelanggan) {
+                return (pelanggan != null) ? pelanggan.toString() : "";
+            }
+
+            @Override
+            public Pelanggan fromString(String string) {
+                return comboPelanggan.getItems().stream()
+                        .filter(p -> p.toString().equals(string))
+                        .findFirst()
+                        .orElse(null);
+            }
+        });
+
+        comboPelanggan.getEditor().textProperty().addListener((obs, oldValue, newValue) -> {
+            final TextField editor = comboPelanggan.getEditor();
+            final Pelanggan selected = comboPelanggan.getSelectionModel().getSelectedItem();
+
+            if (selected != null && editor.getText().equals(selected.toString())) {
+                return;
+            }
+
+            javafx.application.Platform.runLater(() -> {
+                if (newValue == null || newValue.isEmpty()) {
+                    filteredPelanggan.setPredicate(p -> true);
+                } else {
+                    String lowerVal = newValue.toLowerCase();
+                    filteredPelanggan.setPredicate(p -> {
+                        return p.toString().toLowerCase().contains(lowerVal);
+                    });
+                }
+
+                if (!filteredPelanggan.isEmpty() && !comboPelanggan.isShowing()) {
+                    comboPelanggan.show();
+                }
+            });
+        });
+
         loadLayanan();
         fieldBerat.setTextFormatter(new TextFormatter<>(change -> {
             String newText = change.getControlNewText();
@@ -82,7 +127,6 @@ public class NewOrderController {
                             rs.getString("no_telepon")
                     ));
                 }
-                comboPelanggan.setItems(daftarPelanggan);
             }
         } catch (SQLException e) {
             e.printStackTrace();
@@ -178,7 +222,6 @@ public class NewOrderController {
                         break;
                     }
                 }
-
             }
         } catch (SQLException e) {
             e.printStackTrace();
@@ -189,9 +232,22 @@ public class NewOrderController {
     @FXML
     void handleSimpan(ActionEvent event) {
         Pelanggan p = comboPelanggan.getSelectionModel().getSelectedItem();
+
+        if (p == null) {
+            String textInput = comboPelanggan.getEditor().getText();
+            if (textInput != null && !textInput.isEmpty()) {
+                for(Pelanggan item : daftarPelanggan){
+                    if(item.toString().equalsIgnoreCase(textInput) || item.getNamaPelanggan().equalsIgnoreCase(textInput)){
+                        p = item;
+                        break;
+                    }
+                }
+            }
+        }
+
         String beratStr = fieldBerat.getText();
         if (p == null || layananTerpilih == null || beratStr.isEmpty()) {
-            tampilkanAlert(Alert.AlertType.WARNING, "Input Tidak Lengkap", "Pastikan Pelanggan, Layanan, dan Berat sudah terisi.");
+            tampilkanAlert(Alert.AlertType.WARNING, "Input Tidak Lengkap", "Pastikan Pelanggan (pilih dari list), Layanan, dan Berat sudah terisi.");
             return;
         }
         double berat;
@@ -231,7 +287,7 @@ public class NewOrderController {
 
     private void cetakNotaTransaksi(String nomorNota) {
         try (Connection conn = DatabaseConnection.getConnection()) {
-            InputStream reportStream = getClass().getResourceAsStream("/com/laundry/laundryapplication/nota_pembayaran.jrxml");
+            InputStream reportStream = getClass().getResourceAsStream("/com/laundry/laundryapplication/nota-pembayaran.jrxml");
 
             if (reportStream == null) {
                 tampilkanAlert(Alert.AlertType.ERROR, "Error", "File desain nota tidak ditemukan!");

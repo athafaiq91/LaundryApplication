@@ -20,7 +20,6 @@ import javafx.stage.FileChooser;
 import java.io.File;
 import java.io.BufferedWriter;
 import java.io.FileWriter;
-import java.io.Writer;
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
@@ -33,7 +32,7 @@ import net.sf.jasperreports.engine.*;
 import net.sf.jasperreports.engine.design.JasperDesign;
 import net.sf.jasperreports.engine.xml.JRXmlLoader;
 import net.sf.jasperreports.view.JasperViewer;
-import java.util.StringTokenizer;
+
 import java.util.HashMap;
 import java.util.Map;
 
@@ -43,10 +42,8 @@ public class MainController {
 
     @FXML
     private ComboBox<String> comboFilterStatus;
-
     @FXML
     private TableView<Transaksi> tabelOrder;
-
     @FXML
     private TableColumn<Transaksi, String> colStatus;
     @FXML
@@ -59,7 +56,6 @@ public class MainController {
     private TableColumn<Transaksi, Double> colTotal;
     @FXML
     private TableColumn<Transaksi, String> colTglMasuk;
-
     @FXML
     private Label labelInstruksi;
     @FXML
@@ -73,30 +69,13 @@ public class MainController {
     @FXML
     private Button btnAksiCuci;
     @FXML
-    private Button btnAksiKering;
-    @FXML
-    private Button btnAksiSetrika;
-    @FXML
     private Button btnAksiSiap;
     @FXML
     private Button btnAksiSelesai;
     @FXML
-    private Button btnOrderBaru;
-    @FXML
-    private Button btnRefresh;
-    @FXML
-    private Button btnCetakNota;
-    @FXML
     private Button btnHapus;
     @FXML
-    private VBox panelDetail;
-
-    @FXML
     private MenuItem menuLaporan;
-    @FXML
-    private MenuItem menuLayanan;
-    @FXML
-    private MenuItem menuPelanggan;
 
     private final ObservableList<Transaksi> daftarTransaksi = FXCollections.observableArrayList();
     private Transaksi transaksiTerpilih;
@@ -111,7 +90,7 @@ public class MainController {
         colTglMasuk.setCellValueFactory(new PropertyValueFactory<>("tanggalMasuk"));
 
         comboFilterStatus.setItems(FXCollections.observableArrayList(
-                "Tampilkan Semua Aktif", "Diterima", "Dicuci", "Dikeringkan", "Disetrika", "Siap Diambil", "Selesai"
+                "Tampilkan Semua Aktif", "Diterima", "Dicuci", "Siap Diambil", "Selesai"
         ));
         comboFilterStatus.setValue("Tampilkan Semua Aktif");
         comboFilterStatus.setOnAction(event -> handleRefreshTabel(null));
@@ -188,8 +167,6 @@ public class MainController {
 
     private void updateAksiButtons(String status) {
         btnAksiCuci.setVisible(false);
-        btnAksiKering.setVisible(false);
-        btnAksiSetrika.setVisible(false);
         btnAksiSiap.setVisible(false);
         btnAksiSelesai.setVisible(false);
         switch (status) {
@@ -197,12 +174,6 @@ public class MainController {
                 btnAksiCuci.setVisible(true);
                 break;
             case "Dicuci":
-                btnAksiKering.setVisible(true);
-                break;
-            case "Dikeringkan":
-                btnAksiSetrika.setVisible(true);
-                break;
-            case "Disetrika":
                 btnAksiSiap.setVisible(true);
                 break;
             case "Siap Diambil":
@@ -242,6 +213,9 @@ public class MainController {
                 ps.setInt(2, transaksiTerpilih.getIdTransaksi());
                 ps.executeUpdate();
                 tampilkanAlert(Alert.AlertType.INFORMATION, "Sukses", "Status order " + transaksiTerpilih.getNomorNota() + " berhasil diupdate ke: " + statusBaru);
+                if ("Selesai".equals(statusBaru)) {
+                    cetakNotaTransaksi(transaksiTerpilih.getNomorNota());
+                }
                 handleRefreshTabel(null);
                 resetDetailPanel();
 
@@ -385,21 +359,12 @@ public class MainController {
         }
     }
 
-    @FXML
-    void handleCetakNota(ActionEvent event) {
-        if (transaksiTerpilih == null) {
-            tampilkanAlert(Alert.AlertType.WARNING, "Peringatan", "Pilih order terlebih dahulu.");
-            return;
-        }
-        cetakNotaTransaksi(transaksiTerpilih.getNomorNota());
-    }
-
     private void cetakNotaTransaksi(String nomorNota) {
         try (Connection conn = DatabaseConnection.getConnection()) {
-            InputStream reportStream = getClass().getResourceAsStream("/com/laundry/laundryapplication/nota_pembayaran.jrxml");
+            InputStream reportStream = getClass().getResourceAsStream("/com/laundry/laundryapplication/nota-penerimaan.jrxml");
 
             if (reportStream == null) {
-                tampilkanAlert(Alert.AlertType.ERROR, "Error", "File desain nota tidak ditemukan!");
+                tampilkanAlert(Alert.AlertType.ERROR, "Error", "File desain nota penerimaan tidak ditemukan!");
                 return;
             }
 
