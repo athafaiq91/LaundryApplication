@@ -87,9 +87,9 @@
                 <textElement><font isBold="true"/></textElement>
                 <text><![CDATA[Tanggal Masuk]]></text>
             </staticText>
-            <textField pattern="dd/MM/yyyy HH:mm">
+            <textField>
                 <reportElement x="400" y="10" width="150" height="20"/>
-                <textFieldExpression><![CDATA[": " + $F{tanggal_masuk}]]></textFieldExpression>
+                <textFieldExpression><![CDATA[": " + new java.text.SimpleDateFormat("dd MMMM yyyy HH:mm", new java.util.Locale("id", "ID")).format($F{tanggal_masuk})]]></textFieldExpression>
             </textField>
 
             <staticText>
@@ -97,9 +97,9 @@
                 <textElement><font isBold="true"/></textElement>
                 <text><![CDATA[Estimasi Selesai]]></text>
             </staticText>
-            <textField pattern="dd/MM/yyyy">
+            <textField>
                 <reportElement x="400" y="35" width="150" height="20"/>
-                <textFieldExpression><![CDATA[": " + $F{estimasi_selesai}]]></textFieldExpression>
+                <textFieldExpression><![CDATA[": " + new java.text.SimpleDateFormat("dd MMMM yyyy", new java.util.Locale("id", "ID")).format($F{estimasi_selesai})]]></textFieldExpression>
             </textField>
         </band>
     </pageHeader>
@@ -127,7 +127,7 @@
             </staticText>
             <textField>
                 <reportElement x="130" y="50" width="200" height="20"/>
-                <textFieldExpression><![CDATA[": " + $F{berat_kg} + " Kg"]]></textFieldExpression>
+                <textFieldExpression><![CDATA[": " + new java.text.DecimalFormat("#.###").format($F{berat_kg}) + " Kg"]]></textFieldExpression>
             </textField>
 
             <staticText>
@@ -137,7 +137,7 @@
             </staticText>
             <textField pattern="Rp #,##0">
                 <reportElement x="130" y="80" width="200" height="20"/>
-                <textFieldExpression><![CDATA[": Rp " + $F{harga_per_kilo}]]></textFieldExpression>
+                <textFieldExpression><![CDATA[": Rp " + new java.text.DecimalFormat("#,##0", new java.text.DecimalFormatSymbols(new java.util.Locale("id", "ID"))).format($F{harga_per_kilo})]]></textFieldExpression>
             </textField>
 
             <staticText>
@@ -155,7 +155,7 @@
                 <textElement textAlignment="Center" verticalAlignment="Middle">
                     <font size="18" isBold="true"/>
                 </textElement>
-                <textFieldExpression><![CDATA[$F{total_harga}]]></textFieldExpression>
+                <textFieldExpression><![CDATA[new java.text.DecimalFormat("Rp #,##0", new java.text.DecimalFormatSymbols(new java.util.Locale("id", "ID"))).format($F{total_harga})]]></textFieldExpression>
             </textField>
         </band>
     </detail>

@@ -65,7 +65,7 @@
             <textField>
                 <reportElement style="SubTitle" x="0" y="55" width="555" height="30" forecolor="#E0E0E0" uuid="c3d4e5f6-a7b8-9012-3456-789012cdef12"/>
                 <textElement textAlignment="Center"/>
-                <textFieldExpression><![CDATA["Periode: " + $P{startDate} + " s/d " + $P{endDate}]]></textFieldExpression>
+                <textFieldExpression><![CDATA["Periode: " + new java.text.SimpleDateFormat("dd MMMM yyyy", new java.util.Locale("id", "ID")).format(new java.text.SimpleDateFormat("yyyy-MM-dd").parse($P{startDate})) + " s/d " + new java.text.SimpleDateFormat("dd MMMM yyyy", new java.util.Locale("id", "ID")).format(new java.text.SimpleDateFormat("yyyy-MM-dd").parse($P{endDate}))]]></textFieldExpression>
             </textField>
         </band>
     </title>
@@ -118,10 +118,10 @@
                     <textElement verticalAlignment="Middle"/>
                     <textFieldExpression><![CDATA[$F{nomor_nota}]]></textFieldExpression>
                 </textField>
-                <textField pattern="dd/MM/yyyy">
+                <textField>
                     <reportElement style="StatusStyle" x="100" y="0" width="120" height="25" uuid="f2a3b4c5-d6e7-8901-2345-678901567890"/>
                     <textElement verticalAlignment="Middle"/>
-                    <textFieldExpression><![CDATA[$F{tanggal_masuk}]]></textFieldExpression>
+                    <textFieldExpression><![CDATA[new java.text.SimpleDateFormat("dd MMMM yyyy", new java.util.Locale("id", "ID")).format($F{tanggal_masuk})]]></textFieldExpression>
                 </textField>
                 <textField textAdjust="StretchHeight">
                     <reportElement style="StatusStyle" x="220" y="0" width="130" height="25" uuid="a3b4c5d6-e7f8-9012-3456-789012678901"/>
@@ -137,7 +137,7 @@
                     <reportElement style="StatusStyle" x="450" y="0" width="105" height="25" uuid="c5d6e7f8-9012-3456-7890-123456890123"/>
                     <box rightPadding="5"/>
                     <textElement textAlignment="Right" verticalAlignment="Middle"/>
-                    <textFieldExpression><![CDATA[$F{total_harga}]]></textFieldExpression>
+                    <textFieldExpression><![CDATA[new java.text.DecimalFormat("Rp #,##0", new java.text.DecimalFormatSymbols(new java.util.Locale("id", "ID"))).format($F{total_harga})]]></textFieldExpression>
                 </textField>
             </frame>
             <line>
@@ -169,7 +169,7 @@
                 <textElement textAlignment="Right" verticalAlignment="Middle">
                     <font size="14" isBold="true"/>
                 </textElement>
-                <textFieldExpression><![CDATA[$V{totalPendapatan}]]></textFieldExpression>
+                <textFieldExpression><![CDATA[new java.text.DecimalFormat("Rp #,##0", new java.text.DecimalFormatSymbols(new java.util.Locale("id", "ID"))).format($V{totalPendapatan})]]></textFieldExpression>
             </textField>
 
             <staticText>

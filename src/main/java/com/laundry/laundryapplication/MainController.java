@@ -17,6 +17,7 @@ import javafx.scene.control.ButtonType;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.stage.FileChooser;
+import javafx.scene.control.TableCell;
 import java.io.File;
 import java.io.BufferedWriter;
 import java.io.FileWriter;
@@ -28,6 +29,8 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import net.sf.jasperreports.engine.*;
+import java.text.NumberFormat;
+import java.util.Locale;
 import java.util.Optional;
 
 public class MainController {
@@ -77,6 +80,19 @@ public class MainController {
         colPelanggan.setCellValueFactory(new PropertyValueFactory<>("namaPelanggan"));
         colEstimasi.setCellValueFactory(new PropertyValueFactory<>("estimasiSelesai"));
         colTotal.setCellValueFactory(new PropertyValueFactory<>("totalHarga"));
+        colTotal.setCellFactory(tc -> new TableCell<Transaksi, Double>() {
+            @Override
+            protected void updateItem(Double item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                } else {
+                    NumberFormat currencyFormat = NumberFormat.getCurrencyInstance(new Locale("id", "ID"));
+                    currencyFormat.setMaximumFractionDigits(0);
+                    setText(currencyFormat.format(item));
+                }
+            }
+        });
         colTglMasuk.setCellValueFactory(new PropertyValueFactory<>("tanggalMasuk"));
         comboFilterStatus.setItems(FXCollections.observableArrayList(
                 "Tampilkan Semua Aktif", "Diterima", "Sedang Diproses", "Siap Diambil", "Selesai"
@@ -98,8 +114,9 @@ public class MainController {
         daftarTransaksi.clear();
         String filter = comboFilterStatus.getValue();
         String sql = "SELECT t.id_transaksi, t.nomor_nota, p.nama_pelanggan, t.status, " +
-                "DATE_FORMAT(t.estimasi_selesai, '%d-%m-%Y') as estimasi, " +
-                "DATE_FORMAT(t.tanggal_masuk, '%d-%m-%Y %H:%i') as masuk, t.total_harga " +
+                "t.estimasi_selesai, " +
+                "t.tanggal_masuk, " +
+                "t.total_harga " +
                 "FROM transaksi t " +
                 "JOIN pelanggan p ON t.id_pelanggan = p.id_pelanggan ";
         if ("Tampilkan Semua Aktif".equals(filter)) {
@@ -115,14 +132,22 @@ public class MainController {
                     ps.setString(1, filter);
                 }
                 ResultSet rs = ps.executeQuery();
+
+                java.text.SimpleDateFormat fmtTgl = new java.text.SimpleDateFormat("dd MMMM yyyy", new java.util.Locale("id", "ID"));
+                java.text.SimpleDateFormat fmtWaktu = new java.text.SimpleDateFormat("dd MMMM yyyy HH:mm", new java.util.Locale("id", "ID"));
                 while (rs.next()) {
+                    java.sql.Date tglEstimasi = rs.getDate("estimasi_selesai");
+                    java.sql.Timestamp tglMasuk = rs.getTimestamp("tanggal_masuk");
+                    String strEstimasi = (tglEstimasi != null) ? fmtTgl.format(tglEstimasi) : "-";
+                    String strMasuk = (tglMasuk != null) ? fmtWaktu.format(tglMasuk) : "-";
+
                     daftarTransaksi.add(new Transaksi(
                             rs.getInt("id_transaksi"),
                             rs.getString("nomor_nota"),
                             rs.getString("nama_pelanggan"),
                             rs.getString("status"),
-                            rs.getString("estimasi"),
-                            rs.getString("masuk"),
+                            strEstimasi,
+                            strMasuk,
                             rs.getDouble("total_harga")
                     ));
                 }

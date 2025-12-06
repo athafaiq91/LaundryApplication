@@ -16,7 +16,9 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.text.NumberFormat;
 import java.time.LocalDate;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.HashMap;
@@ -120,7 +122,7 @@ public class NewOrderController {
 
     private void loadLayanan() {
         daftarLayanan.clear();
-        String sql = "SELECT * FROM layanan ORDER BY nama_layanan";
+        String sql = "SELECT * FROM layanan ORDER BY harga_per_kilo DESC";
         try (Connection conn = DatabaseConnection.getConnection()) {
             assert conn != null;
             try (PreparedStatement ps = conn.prepareStatement(sql);
@@ -150,7 +152,11 @@ public class NewOrderController {
     void handleLayananChange(ActionEvent event) {
         layananTerpilih = comboLayanan.getSelectionModel().getSelectedItem();
         if (layananTerpilih != null) {
-            labelHargaPerKilo.setText("Rp " + String.format("%.0f", layananTerpilih.getHargaPerKilo()));
+            // Setup format Rupiah
+            NumberFormat currencyFormat = NumberFormat.getCurrencyInstance(new Locale("id", "ID"));
+            currencyFormat.setMaximumFractionDigits(0); // PENTING: Hilangkan ,00
+
+            labelHargaPerKilo.setText(currencyFormat.format(layananTerpilih.getHargaPerKilo()));
             labelEstimasi.setText(layananTerpilih.getEstimasiHari() + " hari");
             calculateTotal();
         }
@@ -164,7 +170,12 @@ public class NewOrderController {
         try {
             double berat = Double.parseDouble(fieldBerat.getText());
             double total = berat * layananTerpilih.getHargaPerKilo();
-            labelTotalHarga.setText("Rp " + String.format("%.0f", total));
+
+            // Setup format Rupiah
+            NumberFormat currencyFormat = NumberFormat.getCurrencyInstance(new Locale("id", "ID"));
+            currencyFormat.setMaximumFractionDigits(0); // PENTING: Hilangkan ,00
+
+            labelTotalHarga.setText(currencyFormat.format(total));
         } catch (NumberFormatException e) {
             labelTotalHarga.setText("Rp 0");
         }

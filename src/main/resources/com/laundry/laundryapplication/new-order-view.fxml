@@ -47,7 +47,7 @@
                       promptText="Pilih Layanan..." GridPane.columnIndex="1"/>
 
             <Label text="Berat (Kg)" style="-fx-font-weight: bold;" GridPane.rowIndex="1"/>
-            <TextField fx:id="fieldBerat" onKeyReleased="#handleBeratChange" promptText="0.0"
+            <TextField fx:id="fieldBerat" onKeyReleased="#handleBeratChange" promptText="0"
                        maxWidth="100.0" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
 
             <Label text="Harga per Kilo" styleClass="label-info" GridPane.rowIndex="2"/>
