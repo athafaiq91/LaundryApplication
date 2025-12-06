@@ -23,23 +23,14 @@ import java.io.FileWriter;
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
-import java.io.InputStream;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import net.sf.jasperreports.engine.*;
-import net.sf.jasperreports.engine.design.JasperDesign;
-import net.sf.jasperreports.engine.xml.JRXmlLoader;
-import net.sf.jasperreports.view.JasperViewer;
-
-import java.util.HashMap;
-import java.util.Map;
-
 import java.util.Optional;
 
 public class MainController {
-
     @FXML
     private ComboBox<String> comboFilterStatus;
     @FXML
@@ -76,7 +67,6 @@ public class MainController {
     private Button btnHapus;
     @FXML
     private MenuItem menuLaporan;
-
     private final ObservableList<Transaksi> daftarTransaksi = FXCollections.observableArrayList();
     private Transaksi transaksiTerpilih;
 
@@ -88,21 +78,17 @@ public class MainController {
         colEstimasi.setCellValueFactory(new PropertyValueFactory<>("estimasiSelesai"));
         colTotal.setCellValueFactory(new PropertyValueFactory<>("totalHarga"));
         colTglMasuk.setCellValueFactory(new PropertyValueFactory<>("tanggalMasuk"));
-
         comboFilterStatus.setItems(FXCollections.observableArrayList(
                 "Tampilkan Semua Aktif", "Diterima", "Dicuci", "Siap Diambil", "Selesai"
         ));
         comboFilterStatus.setValue("Tampilkan Semua Aktif");
         comboFilterStatus.setOnAction(event -> handleRefreshTabel(null));
-
         tabelOrder.getSelectionModel().selectedItemProperty().addListener(
                 (observable, oldValue, newValue) -> tampilkanDetail(newValue)
         );
-
         if (menuLaporan != null) {
             menuLaporan.setOnAction(event -> handleMenuLaporan());
         }
-
         resetDetailPanel();
         handleRefreshTabel(null);
     }
@@ -199,13 +185,21 @@ public class MainController {
         if (transaksiTerpilih == null) return;
         Button clickedButton = (Button) event.getSource();
         String statusBaru = (String) clickedButton.getUserData();
-
-        String sql = "UPDATE transaksi SET status = ?";
         if ("Selesai".equals(statusBaru)) {
-            sql += ", tanggal_diambil = NOW()";
+            Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+            alert.setTitle("Konfirmasi Selesai");
+            alert.setHeaderText("Pesanan Selesai");
+            alert.setContentText("Apakah Anda yakin pesanan ini sudah selesai diambil? Data akan dipindahkan ke riwayat pendapatan.");
+            Optional<ButtonType> result = alert.showAndWait();
+            if (result.isPresent() && result.get() == ButtonType.OK) {
+                pindahkanKePendapatan(transaksiTerpilih.getIdTransaksi(), "Selesai");
+                tampilkanAlert(Alert.AlertType.INFORMATION, "Sukses", "Transaksi berhasil diselesaikan dan data tersimpan di riwayat pendapatan.");
+                handleRefreshTabel(null);
+                resetDetailPanel();
+            }
+            return;
         }
-        sql += " WHERE id_transaksi = ?";
-
+        String sql = "UPDATE transaksi SET status = ? WHERE id_transaksi = ?";
         try (Connection conn = DatabaseConnection.getConnection()) {
             assert conn != null;
             try (PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -213,12 +207,8 @@ public class MainController {
                 ps.setInt(2, transaksiTerpilih.getIdTransaksi());
                 ps.executeUpdate();
                 tampilkanAlert(Alert.AlertType.INFORMATION, "Sukses", "Status order " + transaksiTerpilih.getNomorNota() + " berhasil diupdate ke: " + statusBaru);
-                if ("Selesai".equals(statusBaru)) {
-                    cetakNotaTransaksi(transaksiTerpilih.getNomorNota());
-                }
                 handleRefreshTabel(null);
                 resetDetailPanel();
-
             }
         } catch (SQLException e) {
             e.printStackTrace();
@@ -237,7 +227,6 @@ public class MainController {
             stage.initModality(Modality.APPLICATION_MODAL);
             stage.showAndWait();
             handleRefreshTabel(null);
-
         } catch (IOException e) {
             e.printStackTrace();
             tampilkanAlert(Alert.AlertType.ERROR, "Error", "Gagal membuka form order baru: " + e.getMessage());
@@ -250,10 +239,8 @@ public class MainController {
         fileChooser.setTitle("Simpan Data Transaksi");
         fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("CSV Files", "*.csv"));
         fileChooser.setInitialFileName("Data_Transaksi_Laundry.csv");
-
         Stage stage = (Stage) tabelOrder.getScene().getWindow();
         File file = fileChooser.showSaveDialog(stage);
-
         if (file != null) {
             saveDataToCSV(file);
         }
@@ -277,9 +264,7 @@ public class MainController {
                 writer.write(line);
                 writer.newLine();
             }
-
             tampilkanAlert(Alert.AlertType.INFORMATION, "Sukses", "Data berhasil diexport ke:\n" + file.getAbsolutePath());
-
         } catch (IOException e) {
             e.printStackTrace();
             tampilkanAlert(Alert.AlertType.ERROR, "Export Gagal", "Terjadi kesalahan saat menyimpan file: " + e.getMessage());
@@ -300,10 +285,8 @@ public class MainController {
         FileChooser fileChooser = new FileChooser();
         fileChooser.setTitle("Pilih File Data Pelanggan");
         fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("CSV Files", "*.csv"));
-
         Stage stage = (Stage) tabelOrder.getScene().getWindow();
         File file = fileChooser.showOpenDialog(stage);
-
         if (file != null) {
             readPelangganFromCSV(file);
         }
@@ -313,16 +296,12 @@ public class MainController {
         String sql = "INSERT INTO pelanggan (nama_pelanggan, no_telepon) VALUES (?, ?)";
         int successCount = 0;
         int failCount = 0;
-
         try (BufferedReader reader = new BufferedReader(new FileReader(file));
              Connection conn = DatabaseConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
-
             String line;
-
             while ((line = reader.readLine()) != null) {
                 String[] data = line.split(",");
-
                 if (data.length >= 2) {
                     String nama = data[0].trim();
                     String noTelp = data[1].trim();
@@ -336,7 +315,6 @@ public class MainController {
                 }
             }
             ps.executeBatch();
-
             tampilkanAlert(Alert.AlertType.INFORMATION, "Import Selesai",
                     "Berhasil mengimport " + successCount + " pelanggan.\nGagal: " + failCount);
 
@@ -352,35 +330,9 @@ public class MainController {
         alert.setTitle("Konfirmasi Keluar");
         alert.setHeaderText(null);
         alert.setContentText("Apakah Anda yakin ingin keluar dari aplikasi?");
-
         Optional<ButtonType> result = alert.showAndWait();
         if (result.isPresent() && result.get() == ButtonType.OK) {
             System.exit(0);
-        }
-    }
-
-    private void cetakNotaTransaksi(String nomorNota) {
-        try (Connection conn = DatabaseConnection.getConnection()) {
-            InputStream reportStream = getClass().getResourceAsStream("/com/laundry/laundryapplication/nota-penerimaan.jrxml");
-
-            if (reportStream == null) {
-                tampilkanAlert(Alert.AlertType.ERROR, "Error", "File desain nota penerimaan tidak ditemukan!");
-                return;
-            }
-
-            JasperDesign jasperDesign = JRXmlLoader.load(reportStream);
-            JasperReport jasperReport = JasperCompileManager.compileReport(jasperDesign);
-
-            Map<String, Object> parameters = new HashMap<>();
-            parameters.put("nomorNota", nomorNota);
-
-            JasperPrint jasperPrint = JasperFillManager.fillReport(jasperReport, parameters, conn);
-
-            JasperViewer.viewReport(jasperPrint, false);
-
-        } catch (Exception e) {
-            e.printStackTrace();
-            tampilkanAlert(Alert.AlertType.ERROR, "Gagal Mencetak", "Terjadi kesalahan saat mencetak nota: " + e.getMessage());
         }
     }
 
@@ -390,38 +342,16 @@ public class MainController {
             tampilkanAlert(Alert.AlertType.WARNING, "Peringatan", "Pilih data yang ingin dihapus terlebih dahulu.");
             return;
         }
-
         Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
         alert.setTitle("Konfirmasi Hapus");
-        alert.setHeaderText("Hapus Transaksi?");
-        alert.setContentText("Apakah Anda yakin ingin menghapus data nota: " + transaksiTerpilih.getNomorNota() + "?");
-
-        java.util.Optional<ButtonType> result = alert.showAndWait();
+        alert.setHeaderText("Hapus/Arsipkan Transaksi?");
+        alert.setContentText("Data nota " + transaksiTerpilih.getNomorNota() + " akan dipindahkan ke arsip pendapatan (Dibatalkan). Lanjutkan?");
+        Optional<ButtonType> result = alert.showAndWait();
         if (result.isPresent() && result.get() == ButtonType.OK) {
-            deleteTransaksi(transaksiTerpilih.getIdTransaksi());
-        }
-    }
-
-    private void deleteTransaksi(int idTransaksi) {
-        String sql = "DELETE FROM transaksi WHERE id_transaksi = ?";
-
-        try (Connection conn = DatabaseConnection.getConnection()) {
-            assert conn != null;
-            try (PreparedStatement ps = conn.prepareStatement(sql)) {
-                ps.setInt(1, idTransaksi);
-                int rowsAffected = ps.executeUpdate();
-
-                if (rowsAffected > 0) {
-                    tampilkanAlert(Alert.AlertType.INFORMATION, "Sukses", "Data berhasil dihapus.");
-                    handleRefreshTabel(null);
-                    resetDetailPanel();
-                } else {
-                    tampilkanAlert(Alert.AlertType.ERROR, "Gagal", "Data tidak ditemukan atau gagal dihapus.");
-                }
-            }
-        } catch (SQLException e) {
-            e.printStackTrace();
-            tampilkanAlert(Alert.AlertType.ERROR, "Database Error", "Gagal menghapus data: " + e.getMessage());
+            pindahkanKePendapatan(transaksiTerpilih.getIdTransaksi(), "Dibatalkan");
+            tampilkanAlert(Alert.AlertType.INFORMATION, "Sukses", "Data berhasil dipindahkan ke arsip.");
+            handleRefreshTabel(null);
+            resetDetailPanel();
         }
     }
 
@@ -434,6 +364,54 @@ public class MainController {
     }
 
     @FXML
+    private void handleMenuLaporan() {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("laporan-view.fxml"));
+            Parent root = loader.load();
+            Stage stage = new Stage();
+            stage.setTitle("Cetak Laporan Pendapatan");
+            stage.setScene(new Scene(root));
+            stage.initModality(Modality.APPLICATION_MODAL);
+            stage.setResizable(false);
+            stage.showAndWait();
+        } catch (IOException e) {
+            e.printStackTrace();
+            tampilkanAlert(Alert.AlertType.ERROR, "Error", "Gagal membuka menu laporan: " + e.getMessage());
+        }
+    }
+
+    private void pindahkanKePendapatan(int idTransaksi, String keterangan) {
+        String sqlInsert = "INSERT INTO pendapatan (nomor_nota, nama_pelanggan, nama_layanan, berat_kg, total_harga, tanggal_masuk, tanggal_selesai, keterangan) " +
+                "SELECT t.nomor_nota, p.nama_pelanggan, l.nama_layanan, t.berat_kg, t.total_harga, t.tanggal_masuk, NOW(), ? " +
+                "FROM transaksi t " +
+                "JOIN pelanggan p ON t.id_pelanggan = p.id_pelanggan " +
+                "JOIN layanan l ON t.id_layanan = l.id_layanan " +
+                "WHERE t.id_transaksi = ?";
+        String sqlDelete = "DELETE FROM transaksi WHERE id_transaksi = ?";
+        try (Connection conn = DatabaseConnection.getConnection()) {
+            assert conn != null;
+            conn.setAutoCommit(false);
+            try (PreparedStatement psInsert = conn.prepareStatement(sqlInsert);
+                 PreparedStatement psDelete = conn.prepareStatement(sqlDelete)) {
+                psInsert.setString(1, keterangan);
+                psInsert.setInt(2, idTransaksi);
+                psInsert.executeUpdate();
+                psDelete.setInt(1, idTransaksi);
+                psDelete.executeUpdate();
+                conn.commit();
+            } catch (SQLException e) {
+                conn.rollback();
+                e.printStackTrace();
+                tampilkanAlert(Alert.AlertType.ERROR, "Gagal Memindahkan Data", "Terjadi kesalahan database: " + e.getMessage());
+            } finally {
+                conn.setAutoCommit(true);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
+    @FXML
     void handleMenuPelanggan(ActionEvent event) {
         tampilkanAlert(Alert.AlertType.INFORMATION, "Data Pelanggan", "Menu Manajemen Pelanggan akan segera tersedia.");
     }
@@ -441,25 +419,6 @@ public class MainController {
     @FXML
     void handleMenuLayanan(ActionEvent event) {
         tampilkanAlert(Alert.AlertType.INFORMATION, "Data Layanan", "Menu Manajemen Layanan & Harga akan segera tersedia.");
-    }
-
-    @FXML
-    private void handleMenuLaporan() {
-        try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("laporan-view.fxml"));
-            Parent root = loader.load();
-
-            Stage stage = new Stage();
-            stage.setTitle("Cetak Laporan Pendapatan");
-            stage.setScene(new Scene(root));
-            stage.initModality(Modality.APPLICATION_MODAL);
-            stage.setResizable(false);
-            stage.showAndWait();
-
-        } catch (IOException e) {
-            e.printStackTrace();
-            tampilkanAlert(Alert.AlertType.ERROR, "Error", "Gagal membuka menu laporan: " + e.getMessage());
-        }
     }
 
 

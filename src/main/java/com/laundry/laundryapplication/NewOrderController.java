@@ -28,19 +28,12 @@ import net.sf.jasperreports.view.JasperViewer;
 import java.io.InputStream;
 
 public class NewOrderController {
-
     @FXML
     private Button btnBatal;
-    @FXML
-    private Button btnPelangganBaru;
-    @FXML
-    private Button btnSimpan;
-
     @FXML
     private ComboBox<Layanan> comboLayanan;
     @FXML
     private ComboBox<Pelanggan> comboPelanggan;
-
     @FXML
     private TextField fieldBerat;
     @FXML
@@ -51,7 +44,6 @@ public class NewOrderController {
     private Label labelHargaPerKilo;
     @FXML
     private Label labelTotalHarga;
-
     private final ObservableList<Pelanggan> daftarPelanggan = FXCollections.observableArrayList();
     private final ObservableList<Layanan> daftarLayanan = FXCollections.observableArrayList();
     private Layanan layananTerpilih;
@@ -59,17 +51,14 @@ public class NewOrderController {
     @FXML
     public void initialize() {
         loadPelanggan();
-
         FilteredList<Pelanggan> filteredPelanggan = new FilteredList<>(daftarPelanggan, p -> true);
         comboPelanggan.setItems(filteredPelanggan);
         comboPelanggan.setEditable(true);
-
         comboPelanggan.setConverter(new StringConverter<Pelanggan>() {
             @Override
             public String toString(Pelanggan pelanggan) {
                 return (pelanggan != null) ? pelanggan.toString() : "";
             }
-
             @Override
             public Pelanggan fromString(String string) {
                 return comboPelanggan.getItems().stream()
@@ -78,15 +67,12 @@ public class NewOrderController {
                         .orElse(null);
             }
         });
-
         comboPelanggan.getEditor().textProperty().addListener((obs, oldValue, newValue) -> {
             final TextField editor = comboPelanggan.getEditor();
             final Pelanggan selected = comboPelanggan.getSelectionModel().getSelectedItem();
-
             if (selected != null && editor.getText().equals(selected.toString())) {
                 return;
             }
-
             javafx.application.Platform.runLater(() -> {
                 if (newValue == null || newValue.isEmpty()) {
                     filteredPelanggan.setPredicate(p -> true);
@@ -96,13 +82,11 @@ public class NewOrderController {
                         return p.toString().toLowerCase().contains(lowerVal);
                     });
                 }
-
                 if (!filteredPelanggan.isEmpty() && !comboPelanggan.isShowing()) {
                     comboPelanggan.show();
                 }
             });
         });
-
         loadLayanan();
         fieldBerat.setTextFormatter(new TextFormatter<>(change -> {
             String newText = change.getControlNewText();
@@ -232,7 +216,6 @@ public class NewOrderController {
     @FXML
     void handleSimpan(ActionEvent event) {
         Pelanggan p = comboPelanggan.getSelectionModel().getSelectedItem();
-
         if (p == null) {
             String textInput = comboPelanggan.getEditor().getText();
             if (textInput != null && !textInput.isEmpty()) {
@@ -244,7 +227,6 @@ public class NewOrderController {
                 }
             }
         }
-
         String beratStr = fieldBerat.getText();
         if (p == null || layananTerpilih == null || beratStr.isEmpty()) {
             tampilkanAlert(Alert.AlertType.WARNING, "Input Tidak Lengkap", "Pastikan Pelanggan (pilih dari list), Layanan, dan Berat sudah terisi.");
@@ -288,22 +270,16 @@ public class NewOrderController {
     private void cetakNotaTransaksi(String nomorNota) {
         try (Connection conn = DatabaseConnection.getConnection()) {
             InputStream reportStream = getClass().getResourceAsStream("/com/laundry/laundryapplication/nota-pembayaran.jrxml");
-
             if (reportStream == null) {
                 tampilkanAlert(Alert.AlertType.ERROR, "Error", "File desain nota tidak ditemukan!");
                 return;
             }
-
             JasperDesign jasperDesign = JRXmlLoader.load(reportStream);
             JasperReport jasperReport = JasperCompileManager.compileReport(jasperDesign);
-
             Map<String, Object> parameters = new HashMap<>();
             parameters.put("nomorNota", nomorNota);
-
             JasperPrint jasperPrint = JasperFillManager.fillReport(jasperReport, parameters, conn);
-
             JasperViewer.viewReport(jasperPrint, false);
-
         } catch (Exception e) {
             e.printStackTrace();
             tampilkanAlert(Alert.AlertType.ERROR, "Gagal Mencetak", "Terjadi kesalahan saat mencetak nota: " + e.getMessage());
