@@ -96,7 +96,7 @@
                             </VBox.margin>
                         </Label>
 
-                        <Button fx:id="btnAksiCuci" maxWidth="Infinity" onAction="#handleUpdateStatus" prefHeight="45.0" styleClass="btn-primary" text="Mulai Cuci" userData="Dicuci" />
+                        <Button fx:id="btnAksiProses" maxWidth="Infinity" onAction="#handleUpdateStatus" prefHeight="45.0" styleClass="btn-primary" text="Mulai Diproses" userData="Sedang Diproses" />
                         <Button fx:id="btnAksiSiap" maxWidth="Infinity" onAction="#handleUpdateStatus" prefHeight="45.0" styleClass="btn-info" text="Tandai Siap Diambil" userData="Siap Diambil" />
                         <Button fx:id="btnAksiSelesai" maxWidth="Infinity" onAction="#handleUpdateStatus" prefHeight="45.0" styleClass="btn-success" text="Selesai (Sudah Diambil)" userData="Selesai" />
                         <Button fx:id="btnHapus" maxWidth="Infinity" onAction="#handleHapusTransaksi" styleClass="btn-danger" text="Hapus Data Order">

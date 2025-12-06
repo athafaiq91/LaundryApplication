@@ -58,7 +58,7 @@ public class MainController {
     @FXML
     private Label detailStatus;
     @FXML
-    private Button btnAksiCuci;
+    private Button btnAksiProses;
     @FXML
     private Button btnAksiSiap;
     @FXML
@@ -79,7 +79,7 @@ public class MainController {
         colTotal.setCellValueFactory(new PropertyValueFactory<>("totalHarga"));
         colTglMasuk.setCellValueFactory(new PropertyValueFactory<>("tanggalMasuk"));
         comboFilterStatus.setItems(FXCollections.observableArrayList(
-                "Tampilkan Semua Aktif", "Diterima", "Dicuci", "Siap Diambil", "Selesai"
+                "Tampilkan Semua Aktif", "Diterima", "Sedang Diproses", "Siap Diambil", "Selesai"
         ));
         comboFilterStatus.setValue("Tampilkan Semua Aktif");
         comboFilterStatus.setOnAction(event -> handleRefreshTabel(null));
@@ -152,14 +152,14 @@ public class MainController {
     }
 
     private void updateAksiButtons(String status) {
-        btnAksiCuci.setVisible(false);
+        btnAksiProses.setVisible(false);
         btnAksiSiap.setVisible(false);
         btnAksiSelesai.setVisible(false);
         switch (status) {
             case "Diterima":
-                btnAksiCuci.setVisible(true);
+                btnAksiProses.setVisible(true);
                 break;
-            case "Dicuci":
+            case "Sedang Diproses":
                 btnAksiSiap.setVisible(true);
                 break;
             case "Siap Diambil":
