@@ -19,7 +19,7 @@
                 <MenuItem fx:id="menuLayanan" mnemonicParsing="false" text="Data Layanan/Harga..." />
             </Menu>
             <Menu mnemonicParsing="false" text="Laporan">
-                <MenuItem fx:id="menuLaporan" mnemonicParsing="false" text="Laporan Pendapatan Bulanan" />
+                <MenuItem fx:id="menuLaporan" mnemonicParsing="false" text="Laporan Pendapatan" />
             </Menu>
         </MenuBar>
     </top>

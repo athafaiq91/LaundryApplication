@@ -4,16 +4,34 @@
               xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd"
               name="LaporanPendapatan" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20">
 
+    <property name="com.jaspersoft.studio.data.defaultdataadapter" value="One Empty Record"/>
+
+    <style name="Title" forecolor="#FFFFFF" fontName="SansSerif" fontSize="26" isBold="true"/>
+    <style name="SubTitle" forecolor="#CCCCCC" fontName="SansSerif" fontSize="16"/>
+    <style name="ColumnHeader" forecolor="#333333" fontName="SansSerif" fontSize="12" isBold="true"/>
+    <style name="Detail" fontName="SansSerif" fontSize="12"/>
+    <style name="Row" mode="Transparent">
+        <conditionalStyle>
+            <conditionExpression><![CDATA[$V{REPORT_COUNT}%2 == 0]]></conditionExpression>
+            <style backcolor="#E6F3FF"/>
+        </conditionalStyle>
+    </style>
+    <style name="StatusStyle" fontName="SansSerif" fontSize="12">
+        <conditionalStyle>
+            <conditionExpression><![CDATA[$F{status}.equalsIgnoreCase("Dibatalkan")]]></conditionExpression>
+            <style forecolor="#FF0000" isStrikeThrough="true"/>
+        </conditionalStyle>
+    </style>
+
     <parameter name="startDate" class="java.lang.String"/>
     <parameter name="endDate" class="java.lang.String"/>
 
     <queryString>
         <![CDATA[
-        SELECT t.nomor_nota, t.tanggal_masuk, t.total_harga, p.nama_pelanggan, t.status
-        FROM transaksi t
-        JOIN pelanggan p ON t.id_pelanggan = p.id_pelanggan
-        WHERE DATE(t.tanggal_masuk) BETWEEN $P{startDate} AND $P{endDate}
-        ORDER BY t.tanggal_masuk DESC
+        SELECT nomor_nota, tanggal_masuk, total_harga, nama_pelanggan, keterangan as status
+        FROM pendapatan
+        WHERE DATE(tanggal_masuk) BETWEEN $P{startDate} AND $P{endDate}
+        ORDER BY tanggal_masuk DESC
         ]]>
     </queryString>
 
@@ -24,20 +42,28 @@
     <field name="status" class="java.lang.String"/>
 
     <variable name="totalPendapatan" class="java.lang.Double" calculation="Sum">
-        <variableExpression><![CDATA[$F{total_harga}]]></variableExpression>
+        <variableExpression><![CDATA[$F{status}.equalsIgnoreCase("Dibatalkan") ? 0.0 : $F{total_harga}]]></variableExpression>
     </variable>
 
+    <background>
+        <band splitType="Stretch"/>
+    </background>
+
     <title>
-        <band height="79" splitType="Stretch">
+        <band height="90" splitType="Stretch">
+            <rectangle>
+                <reportElement x="-20" y="-20" width="595" height="110" backcolor="#007BFF" uuid="a1b2c3d4-e5f6-7890-1234-567890abcdef"/>
+                <graphicElement>
+                    <pen lineWidth="0.0"/>
+                </graphicElement>
+            </rectangle>
             <staticText>
-                <reportElement x="0" y="0" width="555" height="40"/>
-                <textElement textAlignment="Center" verticalAlignment="Middle">
-                    <font size="24" isBold="true"/>
-                </textElement>
-                <text><![CDATA[Laporan Pendapatan Laundry]]></text>
+                <reportElement style="Title" x="0" y="10" width="555" height="40" uuid="b2c3d4e5-f6a7-8901-2345-678901bcdef1"/>
+                <textElement textAlignment="Center" verticalAlignment="Middle"/>
+                <text><![CDATA[LAPORAN PENDAPATAN]]></text>
             </staticText>
             <textField>
-                <reportElement x="0" y="50" width="555" height="20"/>
+                <reportElement style="SubTitle" x="0" y="55" width="555" height="30" forecolor="#E0E0E0" uuid="c3d4e5f6-a7b8-9012-3456-789012cdef12"/>
                 <textElement textAlignment="Center"/>
                 <textFieldExpression><![CDATA["Periode: " + $P{startDate} + " s/d " + $P{endDate}]]></textFieldExpression>
             </textField>
@@ -46,34 +72,37 @@
 
     <columnHeader>
         <band height="30" splitType="Stretch">
+            <rectangle>
+                <reportElement x="0" y="0" width="555" height="30" backcolor="#DDDDDD" uuid="d4e5f6a7-b8c9-0123-4567-890123def123"/>
+                <graphicElement>
+                    <pen lineWidth="0.0"/>
+                </graphicElement>
+            </rectangle>
             <staticText>
-                <reportElement x="0" y="0" width="100" height="30"/>
-                <box><bottomPen lineWidth="1.0"/></box>
-                <textElement verticalAlignment="Middle"><font isBold="true"/></textElement>
+                <reportElement style="ColumnHeader" x="0" y="0" width="100" height="30" uuid="e5f6a7b8-c9d0-1234-5678-901234ef1234"/>
+                <box leftPadding="5"/>
+                <textElement verticalAlignment="Middle"/>
                 <text><![CDATA[No. Nota]]></text>
             </staticText>
             <staticText>
-                <reportElement x="100" y="0" width="120" height="30"/>
-                <box><bottomPen lineWidth="1.0"/></box>
-                <textElement verticalAlignment="Middle"><font isBold="true"/></textElement>
+                <reportElement style="ColumnHeader" x="100" y="0" width="120" height="30" uuid="f6a7b8c9-d0e1-2345-6789-012345f12345"/>
+                <textElement verticalAlignment="Middle"/>
                 <text><![CDATA[Tanggal]]></text>
             </staticText>
             <staticText>
-                <reportElement x="220" y="0" width="130" height="30"/>
-                <box><bottomPen lineWidth="1.0"/></box>
-                <textElement verticalAlignment="Middle"><font isBold="true"/></textElement>
+                <reportElement style="ColumnHeader" x="220" y="0" width="130" height="30" uuid="a7b8c9d0-e1f2-3456-7890-123456012345"/>
+                <textElement verticalAlignment="Middle"/>
                 <text><![CDATA[Pelanggan]]></text>
             </staticText>
             <staticText>
-                <reportElement x="350" y="0" width="100" height="30"/>
-                <box><bottomPen lineWidth="1.0"/></box>
-                <textElement verticalAlignment="Middle"><font isBold="true"/></textElement>
+                <reportElement style="ColumnHeader" x="350" y="0" width="100" height="30" uuid="b8c9d0e1-f2a3-4567-8901-234567123456"/>
+                <textElement verticalAlignment="Middle"/>
                 <text><![CDATA[Status]]></text>
             </staticText>
             <staticText>
-                <reportElement x="450" y="0" width="105" height="30"/>
-                <box><bottomPen lineWidth="1.0"/></box>
-                <textElement textAlignment="Right" verticalAlignment="Middle"><font isBold="true"/></textElement>
+                <reportElement style="ColumnHeader" x="450" y="0" width="105" height="30" uuid="c9d0e1f2-a3b4-5678-9012-345678234567"/>
+                <box rightPadding="5"/>
+                <textElement textAlignment="Right" verticalAlignment="Middle"/>
                 <text><![CDATA[Total (Rp)]]></text>
             </staticText>
         </band>
@@ -81,50 +110,75 @@
 
     <detail>
         <band height="25" splitType="Stretch">
-            <textField>
-                <reportElement x="0" y="0" width="100" height="25"/>
-                <textElement verticalAlignment="Middle"/>
-                <textFieldExpression><![CDATA[$F{nomor_nota}]]></textFieldExpression>
-            </textField>
-            <textField pattern="dd/MM/yyyy">
-                <reportElement x="100" y="0" width="120" height="25"/>
-                <textElement verticalAlignment="Middle"/>
-                <textFieldExpression><![CDATA[$F{tanggal_masuk}]]></textFieldExpression>
-            </textField>
-            <textField>
-                <reportElement x="220" y="0" width="130" height="25"/>
-                <textElement verticalAlignment="Middle"/>
-                <textFieldExpression><![CDATA[$F{nama_pelanggan}]]></textFieldExpression>
-            </textField>
-            <textField>
-                <reportElement x="350" y="0" width="100" height="25"/>
-                <textElement verticalAlignment="Middle"/>
-                <textFieldExpression><![CDATA[$F{status}]]></textFieldExpression>
-            </textField>
-            <textField pattern="#,##0">
-                <reportElement x="450" y="0" width="105" height="25"/>
-                <textElement textAlignment="Right" verticalAlignment="Middle"/>
-                <textFieldExpression><![CDATA[$F{total_harga}]]></textFieldExpression>
-            </textField>
+            <frame>
+                <reportElement style="Row" mode="Opaque" x="0" y="0" width="555" height="25" uuid="d0e1f2a3-b4c5-6789-0123-456789345678"/>
+                <textField textAdjust="StretchHeight">
+                    <reportElement style="StatusStyle" x="0" y="0" width="100" height="25" uuid="e1f2a3b4-c5d6-7890-1234-567890456789"/>
+                    <box leftPadding="5"/>
+                    <textElement verticalAlignment="Middle"/>
+                    <textFieldExpression><![CDATA[$F{nomor_nota}]]></textFieldExpression>
+                </textField>
+                <textField pattern="dd/MM/yyyy">
+                    <reportElement style="StatusStyle" x="100" y="0" width="120" height="25" uuid="f2a3b4c5-d6e7-8901-2345-678901567890"/>
+                    <textElement verticalAlignment="Middle"/>
+                    <textFieldExpression><![CDATA[$F{tanggal_masuk}]]></textFieldExpression>
+                </textField>
+                <textField textAdjust="StretchHeight">
+                    <reportElement style="StatusStyle" x="220" y="0" width="130" height="25" uuid="a3b4c5d6-e7f8-9012-3456-789012678901"/>
+                    <textElement verticalAlignment="Middle"/>
+                    <textFieldExpression><![CDATA[$F{nama_pelanggan}]]></textFieldExpression>
+                </textField>
+                <textField>
+                    <reportElement style="StatusStyle" x="350" y="0" width="100" height="25" uuid="b4c5d6e7-f890-1234-5678-901234789012"/>
+                    <textElement verticalAlignment="Middle"/>
+                    <textFieldExpression><![CDATA[$F{status}]]></textFieldExpression>
+                </textField>
+                <textField pattern="#,##0">
+                    <reportElement style="StatusStyle" x="450" y="0" width="105" height="25" uuid="c5d6e7f8-9012-3456-7890-123456890123"/>
+                    <box rightPadding="5"/>
+                    <textElement textAlignment="Right" verticalAlignment="Middle"/>
+                    <textFieldExpression><![CDATA[$F{total_harga}]]></textFieldExpression>
+                </textField>
+            </frame>
+            <line>
+                <reportElement positionType="FixRelativeToBottom" x="0" y="24" width="555" height="1" forecolor="#CCCCCC" uuid="d6e7f890-1234-5678-9012-345678901234"/>
+            </line>
         </band>
     </detail>
 
     <summary>
-        <band height="42" splitType="Stretch">
+        <band height="60" splitType="Stretch">
+            <rectangle>
+                <reportElement x="280" y="10" width="275" height="40" backcolor="#F0F0F0" uuid="e7f89012-3456-7890-1234-567890123456"/>
+                <graphicElement>
+                    <pen lineWidth="0.5" lineColor="#999999"/>
+                </graphicElement>
+            </rectangle>
+
             <staticText>
-                <reportElement x="350" y="10" width="100" height="30"/>
+                <reportElement x="290" y="10" width="160" height="40" uuid="f8901234-5678-9012-3456-789012345678"/>
                 <textElement textAlignment="Right" verticalAlignment="Middle">
                     <font size="12" isBold="true"/>
                 </textElement>
-                <text><![CDATA[Total Pendapatan: ]]></text>
+                <text><![CDATA[TOTAL PENDAPATAN:]]></text>
             </staticText>
+
             <textField pattern="Rp #,##0">
-                <reportElement x="450" y="10" width="105" height="30"/>
+                <reportElement x="450" y="10" width="100" height="40" forecolor="#007BFF" uuid="90123456-7890-1234-5678-901234567890"/>
+                <box rightPadding="5"/>
                 <textElement textAlignment="Right" verticalAlignment="Middle">
-                    <font size="12" isBold="true"/>
+                    <font size="14" isBold="true"/>
                 </textElement>
                 <textFieldExpression><![CDATA[$V{totalPendapatan}]]></textFieldExpression>
             </textField>
+
+            <staticText>
+                <reportElement x="0" y="40" width="250" height="20" forecolor="#666666" uuid="01234567-8901-2345-6789-012345678901"/>
+                <textElement verticalAlignment="Bottom">
+                    <font size="8" isItalic="true"/>
+                </textElement>
+                <text><![CDATA[*Pesanan 'Dibatalkan' tidak dihitung dalam total]]></text>
+            </staticText>
         </band>
     </summary>
 </jasperReport>
