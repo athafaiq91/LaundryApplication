@@ -44,6 +44,8 @@ dependencies {
     implementation("net.sf.jasperreports:jasperreports:6.20.6") {
         exclude(group = "com.lowagie", module = "itext")
     }
+    implementation("org.kordamp.ikonli:ikonli-javafx:12.3.1")
+    implementation("org.kordamp.ikonli:ikonli-fontawesome5-pack:12.3.1")
 }
 
 tasks.withType<Test> {

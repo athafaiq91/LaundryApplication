@@ -44,6 +44,7 @@ public class NewOrderController {
     private Label labelHargaPerKilo;
     @FXML
     private Label labelTotalHarga;
+
     private final ObservableList<Pelanggan> daftarPelanggan = FXCollections.observableArrayList();
     private final ObservableList<Layanan> daftarLayanan = FXCollections.observableArrayList();
     private Layanan layananTerpilih;
@@ -71,9 +72,11 @@ public class NewOrderController {
         comboPelanggan.getEditor().textProperty().addListener((_, _, newValue) -> {
             final TextField editor = comboPelanggan.getEditor();
             final Pelanggan selected = comboPelanggan.getSelectionModel().getSelectedItem();
+
             if (selected != null && editor.getText().equals(selected.toString())) {
                 return;
             }
+
             javafx.application.Platform.runLater(() -> {
                 if (newValue == null || newValue.isEmpty()) {
                     filteredPelanggan.setPredicate(_ -> true);
@@ -81,12 +84,15 @@ public class NewOrderController {
                     String lowerVal = newValue.toLowerCase();
                     filteredPelanggan.setPredicate(p -> p.toString().toLowerCase().contains(lowerVal));
                 }
+
                 if (!filteredPelanggan.isEmpty() && !comboPelanggan.isShowing()) {
                     comboPelanggan.show();
                 }
             });
         });
+
         loadLayanan();
+
         fieldBerat.setTextFormatter(new TextFormatter<>(change -> {
             String newText = change.getControlNewText();
             if (newText.matches("\\d*(\\.\\d*)?")) {
@@ -179,17 +185,43 @@ public class NewOrderController {
         dialogNama.setTitle("Pelanggan Baru");
         dialogNama.setHeaderText("Masukkan Nama Pelanggan Baru:");
         dialogNama.setContentText("Nama:");
+
         Optional<String> hasilNama = dialogNama.showAndWait();
         hasilNama.ifPresent(nama -> {
-            if (nama.trim().isEmpty()) return;
+            String cleanNama = nama.trim();
+            if (cleanNama.isEmpty()) return;
+            if (cleanNama.matches(".*\\d.*")) {
+                tampilkanAlert(Alert.AlertType.WARNING, "Format Nama Salah",
+                        "Nama pelanggan tidak boleh mengandung angka.");
+                return;
+            }
             TextInputDialog dialogTelp = new TextInputDialog();
             dialogTelp.setTitle("Pelanggan Baru");
-            dialogTelp.setHeaderText("Masukkan No. Telepon untuk " + nama + ":");
+            dialogTelp.setHeaderText("Masukkan No. Telepon untuk " + cleanNama + ":");
             dialogTelp.setContentText("No. HP:");
+
             Optional<String> hasilTelp = dialogTelp.showAndWait();
             hasilTelp.ifPresent(telp -> {
-                if (telp.trim().isEmpty()) return;
-                simpanPelangganBaru(nama, telp);
+                String cleanTelp = telp.trim();
+                if (cleanTelp.isEmpty()) return;
+                if (!cleanTelp.startsWith("08")) {
+                    tampilkanAlert(Alert.AlertType.WARNING, "Format Nomor Salah",
+                            "Nomor HP harus diawali dengan '08'.\nContoh: 08123456789");
+                    return;
+                }
+
+                if (!cleanTelp.matches("\\d+")) {
+                    tampilkanAlert(Alert.AlertType.WARNING, "Format Nomor Salah",
+                            "Nomor HP hanya boleh berisi angka.");
+                    return;
+                }
+
+                if (cleanTelp.length() < 10) {
+                    tampilkanAlert(Alert.AlertType.WARNING, "Format Nomor Salah",
+                            "Nomor HP terlalu pendek (minimal 10 digit).");
+                    return;
+                }
+                simpanPelangganBaru(cleanNama, cleanTelp);
             });
         });
     }
@@ -202,6 +234,7 @@ public class NewOrderController {
                 ps.setString(1, nama);
                 ps.setString(2, telp);
                 ps.executeUpdate();
+
                 loadPelanggan();
                 for (Pelanggan p : daftarPelanggan) {
                     if (p.getNamaPelanggan().equals(nama) && p.toString().contains(telp)) {
@@ -209,6 +242,7 @@ public class NewOrderController {
                         break;
                     }
                 }
+                tampilkanAlert(Alert.AlertType.INFORMATION, "Sukses", "Pelanggan baru berhasil ditambahkan!");
             }
         } catch (SQLException e) {
             e.printStackTrace();
@@ -219,6 +253,7 @@ public class NewOrderController {
     @FXML
     void handleSimpan() {
         Pelanggan p = comboPelanggan.getSelectionModel().getSelectedItem();
+
         if (p == null) {
             String textInput = comboPelanggan.getEditor().getText();
             if (textInput != null && !textInput.isEmpty()) {
@@ -230,11 +265,13 @@ public class NewOrderController {
                 }
             }
         }
+
         String beratStr = fieldBerat.getText();
         if (p == null || layananTerpilih == null || beratStr.isEmpty()) {
             tampilkanAlert(Alert.AlertType.WARNING, "Input Tidak Lengkap", "Pastikan Pelanggan (pilih dari list), Layanan, dan Berat sudah terisi.");
             return;
         }
+
         double berat;
         try {
             berat = Double.parseDouble(beratStr);
@@ -243,12 +280,15 @@ public class NewOrderController {
             tampilkanAlert(Alert.AlertType.ERROR, "Input Salah", "Berat harus lebih besar dari 0.");
             return;
         }
+
         double totalHarga = berat * layananTerpilih.getHargaPerKilo();
         String nomorNota = "LND-" + UUID.randomUUID().toString().substring(0, 6).toUpperCase();
         LocalDate estimasiSelesai = LocalDate.now().plusDays(layananTerpilih.getEstimasiHari());
         String catatan = fieldCatatan.getText();
+
         String sql = "INSERT INTO transaksi (nomor_nota, id_pelanggan, id_layanan, berat_kg, total_harga, estimasi_selesai, status, catatan, tanggal_masuk) " +
                 "VALUES (?, ?, ?, ?, ?, ?, 'Diterima', ?, NOW())";
+
         try (Connection conn = DatabaseConnection.getConnection()) {
             assert conn != null;
             try (PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -260,6 +300,7 @@ public class NewOrderController {
                 ps.setDate(6, java.sql.Date.valueOf(estimasiSelesai));
                 ps.setString(7, catatan);
                 ps.executeUpdate();
+
                 tampilkanAlert(Alert.AlertType.INFORMATION, "Sukses", "Order berhasil disimpan! Nota akan segera dicetak.");
                 cetakNotaTransaksi(nomorNota);
                 handleBatal();
@@ -272,15 +313,21 @@ public class NewOrderController {
 
     private void cetakNotaTransaksi(String nomorNota) {
         try (Connection conn = DatabaseConnection.getConnection()) {
-            InputStream reportStream = getClass().getResourceAsStream("/com/laundry/laundryapplication/nota-pembayaran.jrxml");
+            InputStream reportStream = getClass().getResourceAsStream("nota-pembayaran.jrxml");
+            if (reportStream == null) {
+                reportStream = getClass().getResourceAsStream("/com/laundry/laundryapplication/nota-pembayaran.jrxml");
+            }
+
             if (reportStream == null) {
                 tampilkanAlert(Alert.AlertType.ERROR, "Error", "File desain nota tidak ditemukan!");
                 return;
             }
+
             JasperDesign jasperDesign = JRXmlLoader.load(reportStream);
             JasperReport jasperReport = JasperCompileManager.compileReport(jasperDesign);
             Map<String, Object> parameters = new HashMap<>();
             parameters.put("nomorNota", nomorNota);
+
             JasperPrint jasperPrint = JasperFillManager.fillReport(jasperReport, parameters, conn);
             JasperViewer.viewReport(jasperPrint, false);
         } catch (Exception e) {

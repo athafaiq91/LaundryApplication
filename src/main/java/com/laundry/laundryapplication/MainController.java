@@ -18,6 +18,7 @@ import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.stage.FileChooser;
 import javafx.scene.control.TableCell;
+
 import java.io.File;
 import java.io.BufferedWriter;
 import java.io.FileWriter;
@@ -69,12 +70,42 @@ public class MainController {
     private Button btnHapus;
     @FXML
     private MenuItem menuLaporan;
+    @FXML
+    private MenuItem menuPelanggan;
+    @FXML
+    private MenuItem menuLayanan;
+
     private final ObservableList<Transaksi> daftarTransaksi = FXCollections.observableArrayList();
     private Transaksi transaksiTerpilih;
 
     @FXML
     public void initialize() {
         colStatus.setCellValueFactory(new PropertyValueFactory<>("status"));
+        colStatus.setCellFactory(_ -> new TableCell<>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                    setStyle("");
+                } else {
+                    setText(item);
+                    if (item.equalsIgnoreCase("Diterima")) {
+                        setStyle("-fx-text-fill: #0984e3; -fx-font-weight: bold; -fx-background-color: #e1f0fa; -fx-alignment: CENTER; -fx-background-radius: 12;");
+                    } else if (item.equalsIgnoreCase("Sedang Diproses")) {
+                        setStyle("-fx-text-fill: #e67e22; -fx-font-weight: bold; -fx-background-color: #fdf0e0; -fx-alignment: CENTER; -fx-background-radius: 12;");
+                    } else if (item.equalsIgnoreCase("Siap Diambil")) {
+                        setStyle("-fx-text-fill: #6c5ce7; -fx-font-weight: bold; -fx-background-color: #edeafc; -fx-alignment: CENTER; -fx-background-radius: 12;");
+                    } else if (item.equalsIgnoreCase("Selesai")) {
+                        setStyle("-fx-text-fill: #00b894; -fx-font-weight: bold; -fx-background-color: #def7f0; -fx-alignment: CENTER; -fx-background-radius: 12;");
+                    } else if (item.equalsIgnoreCase("Dibatalkan")) {
+                        setStyle("-fx-text-fill: #d63031; -fx-background-color: #fadbd8; -fx-alignment: CENTER; -fx-background-radius: 12;");
+                    } else {
+                        setStyle("-fx-text-fill: #636e72; -fx-alignment: CENTER;");
+                    }
+                }
+            }
+        });
         colNomorNota.setCellValueFactory(new PropertyValueFactory<>("nomorNota"));
         colPelanggan.setCellValueFactory(new PropertyValueFactory<>("namaPelanggan"));
         colEstimasi.setCellValueFactory(new PropertyValueFactory<>("estimasiSelesai"));
@@ -85,10 +116,12 @@ public class MainController {
                 super.updateItem(item, empty);
                 if (empty || item == null) {
                     setText(null);
+                    setStyle("");
                 } else {
                     NumberFormat currencyFormat = NumberFormat.getCurrencyInstance(Locale.of("id", "ID"));
                     currencyFormat.setMaximumFractionDigits(0);
                     setText(currencyFormat.format(item));
+                    setStyle("-fx-alignment: CENTER-RIGHT; -fx-font-weight: bold; -fx-text-fill: #2d3436;");
                 }
             }
         });
@@ -98,11 +131,19 @@ public class MainController {
         ));
         comboFilterStatus.setValue("Tampilkan Semua Aktif");
         comboFilterStatus.setOnAction(_ -> handleRefreshTabel());
+
         tabelOrder.getSelectionModel().selectedItemProperty().addListener(
                 (_, _, newValue) -> tampilkanDetail(newValue)
         );
+
         if (menuLaporan != null) {
             menuLaporan.setOnAction(_ -> handleMenuLaporan());
+        }
+        if (menuPelanggan != null) {
+            menuPelanggan.setOnAction(_ -> handleMenuPelanggan());
+        }
+        if (menuLayanan != null) {
+            menuLayanan.setOnAction(_ -> handleMenuLayanan());
         }
         resetDetailPanel();
         handleRefreshTabel();
@@ -335,7 +376,7 @@ public class MainController {
                     if (data.length >= 2) {
                         String nama = data[0].trim();
                         String noTelp = data[1].trim();
-    
+
                         ps.setString(1, nama);
                         ps.setString(2, noTelp);
                         ps.addBatch();
@@ -347,7 +388,7 @@ public class MainController {
                 ps.executeBatch();
                 tampilkanAlert(Alert.AlertType.INFORMATION, "Import Selesai",
                         "Berhasil mengimport " + successCount + " pelanggan.\nGagal: " + failCount);
-    
+
             }
         } catch (IOException | SQLException e) {
             e.printStackTrace();
@@ -411,6 +452,38 @@ public class MainController {
         }
     }
 
+    private void handleMenuPelanggan() {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("pelanggan-view.fxml"));
+            Parent root = loader.load();
+            Stage stage = new Stage();
+            stage.setTitle("Manajemen Data Pelanggan");
+            stage.setScene(new Scene(root));
+            stage.initModality(Modality.APPLICATION_MODAL);
+            stage.showAndWait();
+            handleRefreshTabel(); // Refresh tabel utama siapa tahu nama pelanggan berubah
+        } catch (IOException e) {
+            e.printStackTrace();
+            tampilkanAlert(Alert.AlertType.ERROR, "Error", "Gagal membuka menu pelanggan: " + e.getMessage());
+        }
+    }
+
+    private void handleMenuLayanan() {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("layanan-view.fxml"));
+            Parent root = loader.load();
+            Stage stage = new Stage();
+            stage.setTitle("Manajemen Data Layanan");
+            stage.setScene(new Scene(root));
+            stage.initModality(Modality.APPLICATION_MODAL);
+            stage.showAndWait();
+            handleRefreshTabel();
+        } catch (IOException e) {
+            e.printStackTrace();
+            tampilkanAlert(Alert.AlertType.ERROR, "Error", "Gagal membuka menu layanan: " + e.getMessage());
+        }
+    }
+
     private void pindahkanKePendapatan(int idTransaksi, String keterangan) {
         String sqlInsert = "INSERT INTO pendapatan (nomor_nota, nama_pelanggan, nama_layanan, berat_kg, total_harga, tanggal_masuk, tanggal_selesai, keterangan) " +
                 "SELECT t.nomor_nota, p.nama_pelanggan, l.nama_layanan, t.berat_kg, t.total_harga, t.tanggal_masuk, NOW(), ? " +
@@ -441,6 +514,4 @@ public class MainController {
             e.printStackTrace();
         }
     }
-
-
 }

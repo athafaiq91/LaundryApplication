@@ -4,79 +4,80 @@
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Separator?>
 <?import javafx.scene.control.TextArea?>
 <?import javafx.scene.control.TextField?>
-<?import javafx.scene.control.Separator?>
 <?import javafx.scene.layout.ColumnConstraints?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
-<?import javafx.scene.text.Font?>
+<?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
 
-<VBox spacing="20.0" stylesheets="@styles.css" style="-fx-background-color: #f4f6f9;"
-      xmlns="http://javafx.com/javafx/11.0.1" xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="com.laundry.laundryapplication.NewOrderController">
+<VBox spacing="20.0" style="-fx-background-color: #f4f6f9;" stylesheets="@styles.css" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.laundry.laundryapplication.NewOrderController">
 
     <padding>
-        <Insets bottom="30.0" left="30.0" right="30.0" top="30.0"/>
+        <Insets bottom="30.0" left="30.0" right="30.0" top="30.0" />
     </padding>
 
-    <Label text="Form Terima Laundry Baru" styleClass="header-title"/>
+    <Label styleClass="header-title" text="Form Terima Laundry Baru" />
 
     <VBox spacing="15.0" styleClass="card-pane">
-        <Label text="1. Data Pelanggan" styleClass="section-title"/>
-        <Label text="Pilih pelanggan yang sudah terdaftar atau buat baru:" styleClass="label-info"/>
-        <HBox spacing="10.0">
-            <ComboBox fx:id="comboPelanggan" prefWidth="300.0" promptText="Cari nama atau No. HP..." HBox.hgrow="ALWAYS"/>
-            <Button mnemonicParsing="false" onAction="#handlePelangganBaru"
-                    text="+ Baru" styleClass="btn-info"/>
+        <Label styleClass="section-title" text="1. Data Pelanggan" />
+        <Label styleClass="label-info" text="Pilih pelanggan yang sudah terdaftar atau buat baru:" />
+
+        <HBox alignment="CENTER_LEFT" spacing="10.0">
+            <ComboBox fx:id="comboPelanggan" prefHeight="40.0" prefWidth="300.0" promptText="Cari nama atau No. HP..." HBox.hgrow="ALWAYS" />
+            <Button mnemonicParsing="false" onAction="#handlePelangganBaru" prefHeight="40.0" styleClass="btn-info" text="+ Baru" />
         </HBox>
     </VBox>
 
     <VBox spacing="15.0" styleClass="card-pane">
-        <Label text="2. Detail Laundry" styleClass="section-title"/>
+        <Label styleClass="section-title" text="2. Detail Laundry" />
 
         <GridPane hgap="15.0" vgap="15.0">
             <columnConstraints>
-                <ColumnConstraints hgrow="SOMETIMES" maxWidth="150.0" minWidth="10.0" prefWidth="130.0"/>
-                <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0"/>
+                <ColumnConstraints hgrow="SOMETIMES" maxWidth="150.0" minWidth="10.0" prefWidth="130.0" />
+                <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" />
             </columnConstraints>
 
-            <Label text="Jenis Layanan" style="-fx-font-weight: bold;"/>
-            <ComboBox fx:id="comboLayanan" onAction="#handleLayananChange" prefWidth="250.0"
-                      promptText="Pilih Layanan..." GridPane.columnIndex="1"/>
+            <Label style="-fx-font-weight: bold;" text="Jenis Layanan" />
+            <ComboBox fx:id="comboLayanan" onAction="#handleLayananChange" prefHeight="40.0" prefWidth="300.0" promptText="Pilih Layanan..." GridPane.columnIndex="1" />
 
-            <Label text="Berat (Kg)" style="-fx-font-weight: bold;" GridPane.rowIndex="1"/>
-            <TextField fx:id="fieldBerat" onKeyReleased="#handleBeratChange" promptText="0"
-                       maxWidth="100.0" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+            <Label style="-fx-font-weight: bold;" text="Berat (Kg)" GridPane.rowIndex="1" />
+            <TextField fx:id="fieldBerat" maxWidth="100.0" onKeyReleased="#handleBeratChange" prefHeight="40.0" promptText="0" GridPane.columnIndex="1" GridPane.rowIndex="1" />
 
-            <Label text="Harga per Kilo" styleClass="label-info" GridPane.rowIndex="2"/>
-            <Label fx:id="labelHargaPerKilo" text="-" style="-fx-font-weight: bold;" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+            <Label styleClass="label-info" text="Harga per Kilo" GridPane.rowIndex="2" />
+            <Label fx:id="labelHargaPerKilo" style="-fx-font-weight: bold;" text="-" GridPane.columnIndex="1" GridPane.rowIndex="2" />
 
-            <Label text="Estimasi Selesai" styleClass="label-info" GridPane.rowIndex="3"/>
-            <Label fx:id="labelEstimasi" text="-" style="-fx-font-weight: bold;" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
+            <Label styleClass="label-info" text="Estimasi Selesai" GridPane.rowIndex="3" />
+            <Label fx:id="labelEstimasi" style="-fx-font-weight: bold;" text="-" GridPane.columnIndex="1" GridPane.rowIndex="3" />
 
-            <Label text="Catatan" style="-fx-font-weight: bold;" GridPane.rowIndex="4" GridPane.valignment="TOP"/>
-            <TextArea fx:id="fieldCatatan" prefHeight="80.0" prefWidth="200.0" promptText="Contoh: Noda di kerah, jangan disetrika lipat..."
-                      GridPane.columnIndex="1" GridPane.rowIndex="4"/>
+            <Label style="-fx-font-weight: bold;" text="Catatan" GridPane.rowIndex="4" GridPane.valignment="TOP" />
+            <TextArea fx:id="fieldCatatan" prefHeight="80.0" prefWidth="300.0" promptText="Contoh: Noda di kerah, jangan disetrika lipat..." GridPane.columnIndex="1" GridPane.rowIndex="4" />
+            <rowConstraints>
+                <RowConstraints />
+                <RowConstraints />
+                <RowConstraints />
+                <RowConstraints />
+                <RowConstraints />
+            </rowConstraints>
         </GridPane>
     </VBox>
 
     <HBox alignment="CENTER_RIGHT" spacing="15.0">
         <VBox alignment="CENTER_RIGHT">
-            <Label text="Total Tagihan" styleClass="label-info"/>
-            <Label fx:id="labelTotalHarga" style="-fx-font-size: 28; -fx-font-weight: bold; -fx-text-fill: #28a745;" text="Rp 0"/>
+            <Label styleClass="label-info" text="Total Tagihan" />
+            <Label fx:id="labelTotalHarga" style="-fx-font-size: 28; -fx-font-weight: bold; -fx-text-fill: #28a745;" text="Rp 0" />
         </VBox>
 
-        <Separator orientation="VERTICAL"/>
+        <Separator orientation="VERTICAL" />
 
-        <Button fx:id="btnBatal" mnemonicParsing="false" onAction="#handleBatal"
-                text="Batal" styleClass="btn-danger"/>
+        <Button fx:id="btnBatal" mnemonicParsing="false" onAction="#handleBatal" prefHeight="45.0" styleClass="btn-danger" text="Batal" />
 
-        <Button mnemonicParsing="false" onAction="#handleSimpan"
-                text="Simpan &amp; Cetak Nota" styleClass="btn-success" prefHeight="45.0">
+        <Button mnemonicParsing="false" onAction="#handleSimpan" prefHeight="45.0" styleClass="btn-success" text="Simpan &amp; Cetak Nota">
             <font>
-                <Font name="System Bold" size="14.0"/>
+                <Font name="System Bold" size="14.0" />
             </font>
         </Button>
     </HBox>

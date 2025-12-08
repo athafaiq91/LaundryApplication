@@ -19,6 +19,10 @@ public class Pelanggan {
         return namaPelanggan;
     }
 
+    public String getNoTelepon() {
+        return noTelepon;
+    }
+
     @Override
     public String toString() {
         return namaPelanggan + " (" + noTelepon + ")";
