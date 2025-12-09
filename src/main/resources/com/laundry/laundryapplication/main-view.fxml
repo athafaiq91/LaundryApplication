@@ -42,8 +42,9 @@
             </Menu>
         </MenuBar>
     </top>
+
     <center>
-        <SplitPane dividerPositions="0.7" style="-fx-background-color: transparent;">
+        <SplitPane dividerPositions="0.75" style="-fx-background-color: transparent;">
             <VBox spacing="15.0">
                 <padding>
                     <Insets bottom="20.0" left="20.0" right="10.0" top="20.0" />
@@ -67,9 +68,10 @@
                         <TableColumn fx:id="colStatus" prefWidth="120.0" text="STATUS" />
                         <TableColumn fx:id="colNomorNota" prefWidth="120.0" text="NO. NOTA" />
                         <TableColumn fx:id="colPelanggan" prefWidth="180.0" text="PELANGGAN" />
-                        <TableColumn fx:id="colEstimasi" prefWidth="130.0" text="ESTIMASI" />
+                        <TableColumn fx:id="colLayanan" prefWidth="150.0" text="LAYANAN" />
                         <TableColumn fx:id="colTotal" prefWidth="120.0" text="TOTAL (RP)" />
                         <TableColumn fx:id="colTglMasuk" prefWidth="150.0" text="TGL MASUK" />
+                        <TableColumn fx:id="colEstimasi" prefWidth="130.0" text="ESTIMASI" />
                     </columns>
                     <columnResizePolicy>
                         <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
@@ -83,7 +85,6 @@
                 </padding>
 
                 <VBox fx:id="panelDetail" alignment="TOP_CENTER" spacing="15.0" styleClass="card-pane" VBox.vgrow="ALWAYS">
-
                     <Label styleClass="header-title" text="Detail Transaksi" />
                     <Label fx:id="labelInstruksi" text="Pilih transaksi di tabel untuk melihat aksi." textAlignment="CENTER" textFill="#888888" wrapText="true" />
 
@@ -101,6 +102,11 @@
                         <VBox spacing="5.0">
                             <Label styleClass="label-info" text="Status Saat Ini" />
                             <Label fx:id="detailStatus" style="-fx-font-size: 16; -fx-font-weight: bold; -fx-text-fill: #0984e3;" text="-" />
+                        </VBox>
+
+                        <VBox spacing="5.0">
+                            <Label styleClass="label-info" text="Catatan" />
+                            <Label fx:id="detailCatatan" style="-fx-font-size: 14; -fx-font-style: italic; -fx-text-fill: #555;" text="-" wrapText="true" />
                         </VBox>
 
                         <Label styleClass="section-title" text="Proses Selanjutnya:">
